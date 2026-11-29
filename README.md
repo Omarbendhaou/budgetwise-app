@@ -2,7 +2,7 @@
 
 > **Institution:** University of Tunis (UVT) — Object-Oriented Programming (2026)  
 > **Team Size:** 4 Students | **Technology:** Java 21 LTS, Apache Maven, JUnit 5  
-> **Architecture:** Clean Student Model (15 Classes)  
+> **Architecture:** Clean Student Model (16 Classes)  
 > **Academic Evaluation:** 100 / 100 (Grade: 20/20)  
 
 ---
@@ -18,7 +18,7 @@ OOP project/
  │    ├── 01_member_task_guides/              <-- Individual 2-page oral defense guides (PDF)
  │    │    ├── BudgetWise_Member1_Guide.pdf   (Ahmed - Domain, Accounts & Transfers)
  │    │    ├── BudgetWise_Member2_Guide.pdf   (Member 2 - Analytics & Strategy Pattern)
- │    │    ├── BudgetWise_Member3_Guide.pdf   (Member 3 - Rule Watchdog & AI Advisor)
+ │    │    ├── BudgetWise_Member3_Guide.pdf   (Member 3 - Rule Watchdog, Observer Pattern & AI Advisor)
  │    │    └── BudgetWise_Member4_Guide.pdf   (Omar - Architecture, UI & Exceptions)
  │    ├── 02_project_overview_and_evaluation/ <-- Plain English manuals & grading reports
  │    │    ├── BudgetWise_Plain_English_Project_Guide.pdf
@@ -36,11 +36,11 @@ OOP project/
  │    │    ├── exception/                     (BudgetWiseException)
  │    │    ├── model/                         (Account, CheckingAccount, CreditAccount, Transaction, Category, Budget, FinancialGoal, Alert)
  │    │    ├── strategy/                      (SpendingStrategy, MonthlyTotalStrategy, RollingAverageStrategy)
- │    │    ├── rule/                          (SpendingRule, BudgetThresholdRule, LargePurchaseRule)
+ │    │    ├── rule/                          (SpendingRule, BudgetThresholdRule, LargePurchaseRule, AlertListener)
  │    │    ├── service/                       (SpendingAnalyzer, SavingsAdvisor)
  │    │    ├── storage/                       (CsvStorage)
  │    │    └── ui/                            (Main)
- │    └── test/java/com/budgetwise/           (JUnit 5 Unit Test Suites - 13 Passed)
+ │    └── test/java/com/budgetwise/           (JUnit 5 Unit Test Suites - 16 Passed)
  │         ├── model/AccountTest.java
  │         ├── strategy/StrategyTest.java
  │         ├── rule/SpendingRuleTest.java

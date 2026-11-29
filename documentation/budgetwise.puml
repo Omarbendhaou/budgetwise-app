@@ -92,6 +92,9 @@ package "com.budgetwise.strategy" {
 }
 
 package "com.budgetwise.rule" {
+    interface AlertListener {
+        + onAlertTriggered(Alert alert) : void
+    }
     interface SpendingRule {
         + evaluate(transaction, allTransactions, budget) : Alert
         + getRuleName() : String

@@ -61,6 +61,10 @@ public class Main {
         }
 
         SpendingAnalyzer analyzer = new SpendingAnalyzer(new MonthlyTotalStrategy());
+        // Register Observer Pattern alert listener
+        analyzer.addAlertListener(alert ->
+                System.out.println("  [REAL-TIME ALERT OBSERVER] " + alert.getSeverity() + ": " + alert.getMessage()));
+
         SavingsAdvisor advisor = new SavingsAdvisor();
         Scanner scanner = new Scanner(System.in);
 
@@ -75,11 +79,12 @@ public class Main {
             System.out.println("1. View Accounts & Transfer Funds");
             System.out.println("2. View Transactions (Sort by Date / Amount)");
             System.out.println("3. View Category Budgets (With Progress Bars & Health Score)");
-            System.out.println("4. Run Spending Anomaly & Alert Watchdog");
-            System.out.println("5. View Financial Goals & AI Savings Recommendations");
-            System.out.println("6. Run Automated 3-Scenario Defense Demo");
-            System.out.println("7. Exit Application");
-            System.out.print("Select an option (1-7): ");
+            System.out.println("4. Run Spending Anomaly & Alert Watchdog (Observer Pattern)");
+            System.out.println("5. View Official Monthly Statement & Stream Breakdown");
+            System.out.println("6. View Financial Goals & AI Savings Recommendations");
+            System.out.println("7. Run Automated 3-Scenario Defense Demo");
+            System.out.println("8. Exit Application");
+            System.out.print("Select an option (1-8): ");
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
@@ -116,10 +121,10 @@ public class Main {
                     List<Transaction> displayList = new ArrayList<>(transactions);
                     if ("2".equals(sortOpt)) {
                         displayList.sort(Transaction.BY_AMOUNT_DESC);
-                        System.out.println("--- Sorted by Highest Amount First ---");
+                        System.out.println("--- Sorted by Highest Amount First (Comparator) ---");
                     } else {
                         Collections.sort(displayList); // Uses Transaction.compareTo
-                        System.out.println("--- Sorted by Date Newest First ---");
+                        System.out.println("--- Sorted by Date Newest First (Comparable) ---");
                     }
                     for (Transaction tx : displayList) {
                         System.out.println("  " + tx);
@@ -142,18 +147,28 @@ public class Main {
                     break;
 
                 case "4":
-                    System.out.println("\n[SPENDING ANOMALY & ALERT SCAN]");
+                    System.out.println("\n[SPENDING ANOMALY & ALERT WATCHDOG]");
                     List<Alert> alerts = analyzer.runAnalysis(currentMonth, transactions, budgets);
                     if (alerts.isEmpty()) {
                         System.out.println("  No anomalies detected. All spending within safe thresholds.");
                     } else {
+                        System.out.println("  Active Anomaly Alerts:");
                         for (Alert a : alerts) {
-                            System.out.println("  " + a);
+                            System.out.println("    " + a);
                         }
                     }
                     break;
 
                 case "5":
+                    System.out.println();
+                    Account primaryAcc = accounts.isEmpty() ? null : accounts.get(0);
+                    System.out.print(analyzer.generateMonthlyStatement(currentMonth, primaryAcc, transactions, budgets));
+                    System.out.println("Category Spending Breakdown (Java 21 Streams):");
+                    analyzer.getCategorySpendingBreakdown(currentMonth, transactions).forEach((cat, amt) ->
+                            System.out.printf("  • %-16s: $%.2f%n", cat, amt));
+                    break;
+
+                case "6":
                     System.out.println("\n[AI SAVINGS ADVISOR]");
                     List<String> advice = advisor.generateAdvice(goal, currentMonth, transactions);
                     for (String tip : advice) {
@@ -161,17 +176,17 @@ public class Main {
                     }
                     break;
 
-                case "6":
+                case "7":
                     runAutomatedDemonstrations();
                     break;
 
-                case "7":
+                case "8":
                     running = false;
                     System.out.println("\nExiting BudgetWise. Goodbye!");
                     break;
 
                 default:
-                    System.out.println("Invalid selection. Please choose 1-7.");
+                    System.out.println("Invalid selection. Please choose 1-8.");
             }
         }
     }
@@ -213,6 +228,10 @@ public class Main {
         txList.add(new Transaction("TX-2", "CHK-101", LocalDate.of(2026, 11, 3), "Weekly Groceries", new BigDecimal("95.00"), Transaction.Type.EXPENSE, Category.FOOD));
 
         SpendingAnalyzer analyzer = new SpendingAnalyzer(new MonthlyTotalStrategy());
+        // Register Observer Pattern alert listener
+        analyzer.addAlertListener(alert ->
+                System.out.println("  [OBSERVER NOTIFIED] " + alert.getSeverity() + " alert emitted in real-time!"));
+
         SavingsAdvisor advisor = new SavingsAdvisor();
 
         // --- SCENARIO 1: NORMAL SAFE SPENDING & INTER-ACCOUNT TRANSFER ---
@@ -241,7 +260,7 @@ public class Main {
                 renderProgressBar(spentS1, foodBudget.getLimit(), 10));
 
         // --- SCENARIO 2: BUDGET THRESHOLD EXCEEDED & ANOMALY ALERT ---
-        System.out.println("\n>>> SCENARIO 2: Budget Exceeded Threshold & Anomaly Alerts <<<");
+        System.out.println("\n>>> SCENARIO 2: Budget Exceeded Threshold & Anomaly Alerts (Observer Pattern) <<<");
         System.out.println("Adding large expense: $240.00 at 'Luxury Seafood Restaurant'...");
         Transaction largeTx = new Transaction("TX-3", "CRD-202", LocalDate.of(2026, 11, 15), "Luxury Seafood Restaurant",
                 new BigDecimal("240.00"), Transaction.Type.EXPENSE, Category.FOOD);
@@ -257,8 +276,8 @@ public class Main {
                 renderProgressBar(updatedFood, foodBudget.getLimit(), 10),
                 updatedFood, foodBudget.getLimit(), foodBudget.calculateUsagePercentage(updatedFood));
 
-        // --- SCENARIO 3: STRATEGY SWAPPING, COMPARABLE SORTING & AI SAVINGS ADVICE ---
-        System.out.println("\n>>> SCENARIO 3: Pluggable Strategy Swapping, Sorting & AI Coaching <<<");
+        // --- SCENARIO 3: STRATEGY SWAPPING, COMPARABLE SORTING & AI COACHING ---
+        System.out.println("\n>>> SCENARIO 3: Pluggable Strategy Swapping, Sorting & Official Statement <<<");
         System.out.printf("Active Strategy: %s -> Total Food Spent: $%.2f%n",
                 analyzer.getStrategy().getStrategyName(), analyzer.calculateSpending(nov2026, Category.FOOD, txList));
 
@@ -275,6 +294,10 @@ public class Main {
         sortedTxs.sort(Transaction.BY_AMOUNT_DESC); // Comparator: largest amount
         System.out.println("  • Largest Transaction (via Comparator): " + sortedTxs.get(0).getDescription() + " ($" + sortedTxs.get(0).getAmount() + ")");
 
+        System.out.println("\nJava 21 Streams Category Breakdown:");
+        analyzer.getCategorySpendingBreakdown(nov2026, txList).forEach((cat, amt) ->
+                System.out.printf("  • %-15s: $%.2f%n", cat, amt));
+
         System.out.println("\nGenerating AI Savings Advice for Goal: " + laptopGoal.getName());
         List<String> advice = advisor.generateAdvice(laptopGoal, nov2026, txList);
         for (String tip : advice) {
@@ -285,7 +308,9 @@ public class Main {
         System.out.printf("%nOverall Financial Health Score: %d/100 [%s]%n",
                 healthScore, advisor.getHealthRating(healthScore));
 
-        System.out.println("\n=============================================================");
+        System.out.println("\n" + analyzer.generateMonthlyStatement(nov2026, chk, txList, budgets));
+
+        System.out.println("=============================================================");
         System.out.println("           ALL 3 DEFENSE SCENARIOS COMPLETED 100%");
         System.out.println("=============================================================\n");
     }

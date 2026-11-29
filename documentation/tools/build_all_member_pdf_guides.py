@@ -256,6 +256,7 @@ def generate_all_members():
         branch="feature/rules-and-advisor",
         classes_owned=[
             ("SpendingRule.java", "The Rule Engine interface defining the evaluate(transaction, allTransactions, budget) contract."),
+            ("AlertListener.java", "Observer interface for real-time alert notifications demonstrating the Gang-of-Four Observer Pattern."),
             ("BudgetThresholdRule.java", "Evaluates spending against budget: fires WARNING at >= 80% and CRITICAL when budget is exceeded (>= 100%)."),
             ("LargePurchaseRule.java", "Flags individual impulse purchases exceeding $150.00 as a WARNING anomaly."),
             ("SavingsAdvisor.java", "AI decision support service that calculates savings advice and computes the 0-100 Financial Health Score."),
@@ -264,6 +265,7 @@ def generate_all_members():
         ],
         oop_focus=[
             ("Rule Engine Architecture", "Pluggable rule evaluation where SpendingAnalyzer maintains a List<SpendingRule> and runs all active rules polymorphically."),
+            ("Observer Design Pattern", "AlertListener provides a real-time event subscription mechanism decoupling alert generation from console display."),
             ("AI Decision Support & Scoring", "SavingsAdvisor analyzes spending concentration ratios across categories, calculates a 0-100 Health Score, and recommends 25% cuts."),
             ("Value Objects & Enums", "Alert and Alert.Severity provide structured, immutable anomaly reporting.")
         ],
@@ -279,10 +281,10 @@ def generate_all_members():
             (5, "Push your branch: <code>git push -u origin feature/rules-and-advisor</code>.")
         ],
         qna=[
+            ("How does your project implement the Observer Pattern?",
+             "We created AlertListener as an observer interface. When SpendingAnalyzer evaluates transactions and triggers an alert, it automatically invokes onAlertTriggered() on all registered listeners, completely decoupling anomaly detection from presentation."),
             ("How does your rule engine detect anomalies?",
              "Every rule implements SpendingRule. When runAnalysis() executes, it iterates through registered rules polymorphically. BudgetThresholdRule checks budget utilization percentages, while LargePurchaseRule flags single purchases over $150."),
-            ("How does the AI Savings Advisor formulate its recommendations?",
-             "First, it calculates the required monthly savings pace: (targetAmount - savedAmount) / monthsRemaining. Then it inspects discretionary categories (Food, Entertainment). If a category represents more than 20% of expenses, it suggests cutting 25% of that spending and computes what percentage of the monthly goal that cut covers."),
             ("How is the Financial Health Score computed?",
              "Starting at 100 points, it deducts 25 points for every budget exceeded and 10 points for warning-level budgets, providing a transparent 0-100 discipline metric.")
         ]

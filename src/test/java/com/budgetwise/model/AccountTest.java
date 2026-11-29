@@ -2,6 +2,8 @@ package com.budgetwise.model;
 
 import com.budgetwise.exception.BudgetWiseException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -11,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests verifying Account invariants and Transaction sorting contracts.
+ * Demonstrates standard tests and JUnit 5 parameterized tests.
  */
 public class AccountTest {
 
@@ -23,6 +26,15 @@ public class AccountTest {
         assertTrue(acc.canWithdraw(new BigDecimal("150.00")));
         acc.withdraw(new BigDecimal("50.00"));
         assertEquals(new BigDecimal("100.00"), acc.getBalance());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"10.00", "50.00", "250.75", "1000.00"})
+    public void testParameterizedDeposits(String amountStr) {
+        CheckingAccount acc = new CheckingAccount("CHK-P", "Param Checking", BigDecimal.ZERO);
+        BigDecimal amt = new BigDecimal(amountStr);
+        acc.deposit(amt);
+        assertEquals(amt, acc.getBalance());
     }
 
     @Test

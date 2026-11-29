@@ -82,9 +82,9 @@ def generate_clean_student_uml(base_dir):
         # --- COLUMN 3: SERVICES & CONTROLLERS (Member 2 & 3 & 4) ---
         {
             "id": "ana", "title": "SpendingAnalyzer (Controller)",
-            "x": 880, "y": 230, "w": 360, "h": 190, "color": COLOR_BLUE,
-            "fields": "- SpendingStrategy strategy&#xa;- List&lt;SpendingRule&gt; rules", "f_h": 46,
-            "methods": "+ setStrategy(s : SpendingStrategy) : void&#xa;+ addRule(rule : SpendingRule) : void&#xa;+ calculateSpending(m, cat, txList) : BigDecimal&#xa;+ runAnalysis(m, txList, budgets) : List&lt;Alert&gt;", "m_h": 112
+            "x": 880, "y": 230, "w": 360, "h": 220, "color": COLOR_BLUE,
+            "fields": "- SpendingStrategy strategy&#xa;- List&lt;SpendingRule&gt; rules&#xa;- List&lt;AlertListener&gt; alertListeners", "f_h": 58,
+            "methods": "+ setStrategy(s : SpendingStrategy) : void&#xa;+ addRule(rule : SpendingRule) : void&#xa;+ addAlertListener(l : AlertListener) : void&#xa;+ generateMonthlyStatement(m, acc, txs, b) : String&#xa;+ runAnalysis(m, txs, b) : List&lt;Alert&gt;", "m_h": 126
         },
         {
             "id": "adv", "title": "SavingsAdvisor (AI Decision Engine)",
@@ -449,6 +449,9 @@ def generate_clean_student_uml(base_dir):
         "}",
         "",
         "package \"com.budgetwise.rule\" {",
+        "    interface AlertListener {",
+        "        + onAlertTriggered(Alert alert) : void",
+        "    }",
         "    interface SpendingRule {",
         "        + evaluate(transaction, allTransactions, budget) : Alert",
         "        + getRuleName() : String",

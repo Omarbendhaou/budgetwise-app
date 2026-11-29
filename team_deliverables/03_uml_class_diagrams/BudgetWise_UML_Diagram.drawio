@@ -102,16 +102,16 @@
           <mxGeometry y="96" width="340" height="68" as="geometry"/>
         </mxCell>
         <mxCell id="ana" value="SpendingAnalyzer (Controller)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#2980B9;fontColor=#ffffff;strokeColor=#2980B9;rounded=0;fontSize=12;shadow=1;" vertex="1" parent="1">
-          <mxGeometry x="880" y="230" width="360" height="190" as="geometry"/>
+          <mxGeometry x="880" y="230" width="360" height="220" as="geometry"/>
         </mxCell>
-        <mxCell id="ana_fields" value="- SpendingStrategy strategy&#xa;- List&lt;SpendingRule&gt; rules" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=4;overflow=visible;whiteSpace=nowrap;html=1;fontSize=11;fontColor=#2C3E50;fontFamily=monospace;" vertex="1" parent="ana">
-          <mxGeometry y="28" width="360" height="46" as="geometry"/>
+        <mxCell id="ana_fields" value="- SpendingStrategy strategy&#xa;- List&lt;SpendingRule&gt; rules&#xa;- List&lt;AlertListener&gt; alertListeners" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=4;overflow=visible;whiteSpace=nowrap;html=1;fontSize=11;fontColor=#2C3E50;fontFamily=monospace;" vertex="1" parent="ana">
+          <mxGeometry y="28" width="360" height="58" as="geometry"/>
         </mxCell>
         <mxCell id="ana_line" value="" style="line;strokeWidth=1.2;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=0;spacingRight=0;rotatable=0;strokeColor=#2980B9;html=1;" vertex="1" parent="ana">
-          <mxGeometry y="74" width="360" height="8" as="geometry"/>
+          <mxGeometry y="86" width="360" height="8" as="geometry"/>
         </mxCell>
-        <mxCell id="ana_methods" value="+ setStrategy(s : SpendingStrategy) : void&#xa;+ addRule(rule : SpendingRule) : void&#xa;+ calculateSpending(m, cat, txList) : BigDecimal&#xa;+ runAnalysis(m, txList, budgets) : List&lt;Alert&gt;" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;overflow=visible;whiteSpace=nowrap;html=1;fontSize=11;fontColor=#2C3E50;fontFamily=monospace;" vertex="1" parent="ana">
-          <mxGeometry y="82" width="360" height="112" as="geometry"/>
+        <mxCell id="ana_methods" value="+ setStrategy(s : SpendingStrategy) : void&#xa;+ addRule(rule : SpendingRule) : void&#xa;+ addAlertListener(l : AlertListener) : void&#xa;+ generateMonthlyStatement(m, acc, txs, b) : String&#xa;+ runAnalysis(m, txs, b) : List&lt;Alert&gt;" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;overflow=visible;whiteSpace=nowrap;html=1;fontSize=11;fontColor=#2C3E50;fontFamily=monospace;" vertex="1" parent="ana">
+          <mxGeometry y="94" width="360" height="126" as="geometry"/>
         </mxCell>
         <mxCell id="adv" value="SavingsAdvisor (AI Decision Engine)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#16A085;fontColor=#ffffff;strokeColor=#16A085;rounded=0;fontSize=12;shadow=1;" vertex="1" parent="1">
           <mxGeometry x="880" y="510" width="360" height="170" as="geometry"/>
