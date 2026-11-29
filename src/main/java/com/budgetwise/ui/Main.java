@@ -25,6 +25,12 @@ public class Main {
     private static final File CSV_FILE = new File("data/transactions.csv");
 
     public static void main(String[] args) {
+        // Enforce UTF-8 on System.out so NetBeans displays real blocks instead of question marks
+        try {
+            System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8));
+            System.setErr(new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8));
+        } catch (Exception ignored) {}
+
         if (args.length > 0 && "demo".equalsIgnoreCase(args[0])) {
             runAutomatedDemonstrations();
             return;
@@ -317,18 +323,17 @@ public class Main {
     }
 
     /**
-     * Renders a high-contrast, universally compatible progress bar guaranteed to display
-     * cleanly on all Windows and NetBeans consoles without question mark encoding artifacts.
+     * Renders a modern fintech progress bar using solid block and light shade characters.
      */
     public static String renderProgressBar(BigDecimal spent, BigDecimal limit, int width) {
         if (limit == null || limit.compareTo(BigDecimal.ZERO) <= 0) {
-            return "[" + ".".repeat(Math.max(1, width)) + "]";
+            return "[" + "░".repeat(Math.max(1, width)) + "]";
         }
         double ratio = spent.divide(limit, 4, RoundingMode.HALF_UP).doubleValue();
         int filled = Math.min(width, (int) Math.round(ratio * width));
         StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < filled; i++) sb.append("#");
-        for (int i = filled; i < width; i++) sb.append(".");
+        for (int i = 0; i < filled; i++) sb.append("█");
+        for (int i = filled; i < width; i++) sb.append("░");
         sb.append("]");
         return sb.toString();
     }
@@ -337,6 +342,9 @@ public class Main {
      * Executes the 3 distinct defense scenarios required by the project specifications.
      */
     public static void runAutomatedDemonstrations() {
+        try {
+            System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8));
+        } catch (Exception ignored) {}
         System.out.println("\n=============================================================");
         System.out.println("   BUDGETWISE — 3-SCENARIO ACADEMIC DEFENSE DEMONSTRATION");
         System.out.println("=============================================================");
