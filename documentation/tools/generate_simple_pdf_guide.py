@@ -378,5 +378,12 @@ def build_pdf():
     doc.build(story, canvasmaker=NumberedCanvas)
     print(f"Generated Clean Student PDF: {pdf_path}")
 
+    import shutil
+    target_dir = os.path.join(os.path.dirname(base_dir), "team_deliverables", "02_project_overview_and_evaluation")
+    if os.path.exists(target_dir):
+        dst = os.path.join(target_dir, "BudgetWise_Plain_English_Project_Guide.pdf")
+        shutil.copy2(pdf_path, dst)
+        print(f"Synced to team_deliverables: {dst}")
+
 if __name__ == '__main__':
     build_pdf()

@@ -265,7 +265,7 @@ def generate_all_members():
         ],
         oop_focus=[
             ("Rule Engine Architecture", "Pluggable rule evaluation where SpendingAnalyzer maintains a List<SpendingRule> and runs all active rules polymorphically."),
-            ("Observer Design Pattern", "AlertListener provides a real-time event subscription mechanism decoupling alert generation from console display."),
+            ("Observer Design Pattern", "AlertListener provides a real-time event subscription mechanism. Triggered both in batch analysis and live when users record transactions."),
             ("AI Decision Support & Scoring", "SavingsAdvisor analyzes spending concentration ratios across categories, calculates a 0-100 Health Score, and recommends 25% cuts."),
             ("Value Objects & Enums", "Alert and Alert.Severity provide structured, immutable anomaly reporting.")
         ],
@@ -275,16 +275,16 @@ def generate_all_members():
         ],
         duties=[
             (1, "Create and checkout your branch: <code>git checkout -b feature/rules-and-advisor</code>"),
-            (2, "Import the project into your IDE and inspect <code>com.budgetwise.rule</code>."),
-            (3, "Run <code>SpendingRuleTest.java</code> and <code>SavingsAdvisorTest.java</code>."),
-            (4, "Review how Scenario 2 triggers alerts and Scenario 3 generates savings advice and health score in <code>Main.java</code>."),
+            (2, "Import the project into your IDE and inspect <code>com.budgetwise.rule</code> and <code>AlertListener.java</code>."),
+            (3, "Run <code>SpendingRuleTest.java</code> and <code>SavingsAdvisorTest.java</code> in NetBeans (Alt+F6)."),
+            (4, "Demonstrate in Main.java how entering a $200 dinner immediately emits a live Observer alert to the console."),
             (5, "Push your branch: <code>git push -u origin feature/rules-and-advisor</code>.")
         ],
         qna=[
             ("How does your project implement the Observer Pattern?",
-             "We created AlertListener as an observer interface. When SpendingAnalyzer evaluates transactions and triggers an alert, it automatically invokes onAlertTriggered() on all registered listeners, completely decoupling anomaly detection from presentation."),
+             "We created AlertListener as an observer interface. When a new transaction is recorded or analyzed, SpendingAnalyzer evaluates active rules and invokes onAlertTriggered() on all registered listeners, completely decoupling anomaly detection from presentation."),
             ("How does your rule engine detect anomalies?",
-             "Every rule implements SpendingRule. When runAnalysis() executes, it iterates through registered rules polymorphically. BudgetThresholdRule checks budget utilization percentages, while LargePurchaseRule flags single purchases over $150."),
+             "Every rule implements SpendingRule. When evaluateTransaction() or runAnalysis() executes, it iterates through registered rules polymorphically. BudgetThresholdRule checks budget utilization percentages, while LargePurchaseRule flags single purchases over $150."),
             ("How is the Financial Health Score computed?",
              "Starting at 100 points, it deducts 25 points for every budget exceeded and 10 points for warning-level budgets, providing a transparent 0-100 discipline metric.")
         ]
@@ -300,30 +300,35 @@ def generate_all_members():
         branch="main (Integrator)",
         classes_owned=[
             ("BudgetWiseException.java", "Domain exception hierarchy with ErrorCode enum (INSUFFICIENT_FUNDS, CREDIT_LIMIT_EXCEEDED, etc.) extending IllegalStateException."),
-            ("Main.java", "Application entrypoint containing the interactive Scanner menu, ASCII progress bars, and automated 3-scenario defense demonstrations."),
+            ("CsvStorage.java", "File persistence utility using standard BufferedReader and PrintWriter with explicit StandardCharsets.UTF_8 encoding."),
+            ("Main.java", "Interactive 11-option console CLI with clean-slate startup, live real-time transaction recording, smooth Unicode gauges, and 3-scenario demo backup."),
             ("pom.xml", "Maven build configuration configuring Java 21 LTS release, compiler plugins, and JUnit 5 Jupiter test dependencies."),
             ("BudgetWise_UML_Diagram.drawio", "Clean 4-column planar UML class diagram with zero line crossings."),
             ("Overall Integration", "Glues together domain models, strategies, rules, CSV persistence, and advisory services.")
         ],
         oop_focus=[
-            ("Separation of Concerns", "UI layer handles only presentation; business logic resides strictly in models, strategies, rules, and services."),
+            ("Separation of Concerns", "UI layer handles presentation and user inputs; business logic resides strictly in models, strategies, rules, and services."),
             ("Custom Domain Exceptions", "BudgetWiseException encapsulates domain error codes, demonstrating rigorous OOP exception handling."),
+            ("Real-Time Event Wiring & State Sync", "Connects interactive user inputs to account invariants, CSV storage, and live Observer alerts."),
             ("Deterministic Scenario Demos", "Built-in automated execution of the 3 scenarios required by the professor's specification.")
         ],
         tests=[
-            ("All Test Suites", "Runs AccountTest, StrategyTest, SpendingRuleTest, CsvStorageTest, and SavingsAdvisorTest to verify 100% passing tests.")
+            ("All 5 Test Suites (16 Tests)", "Runs AccountTest, StrategyTest, SpendingRuleTest, CsvStorageTest, and SavingsAdvisorTest to verify 100% passing tests.")
         ],
         duties=[
-            (1, "Publish clean code to GitHub: <code>git push -u origin main</code>"),
-            (2, "Distribute the 3 member guide PDFs to your teammates."),
-            (3, "Coordinate with Ahmed, Member 2, and Member 3 for branch pushes."),
-            (4, "Lead the final presentation and run <code>Main.java demo</code> during the oral defense.")
+            (1, "Open Apache NetBeans and run the test suite with Alt+F6 (confirm 16/16 green tests)."),
+            (2, "Run Main.java (Shift+F6) and lead the interactive oral defense using live inputs (Option 2)."),
+            (3, "Demonstrate the smooth Unicode progress bars (Option 4) and how they update live as transactions are added."),
+            (4, "Showcase Option 10 (Automated 3-Scenario Demo) as a rapid 10-second proof of all syllabus requirements."),
+            (5, "Distribute the updated PDF guides to Ahmed, Member 2, and Member 3.")
         ],
         qna=[
-            ("Walk me through the 3 defense scenarios implemented in your project.",
-             "Scenario 1 demonstrates normal spending, deposits, inter-account transfers, and verifies that CheckingAccount rejects an overdraft attempt. Scenario 2 adds a $240 luxury dinner, triggering both a Critical Budget Exceeded alert and a Warning Large Purchase alert. Scenario 3 demonstrates runtime Strategy swapping (Calendar Total to Rolling Average), transaction sorting via Comparable/Comparator, and generates AI savings advice toward a laptop goal."),
+            ("How does live transaction recording work in your interactive CLI?",
+             "Option 2 takes user inputs, validates account invariants (catching BudgetWiseException on overdrafts), persists to CSV with UTF-8, and immediately evaluates active spending rules so the Observer pattern prints live alerts to the screen."),
+            ("Why did you upgrade to 20-character smooth Unicode progress bars?",
+             "A 10-character ASCII bar made 80% and 82.6% look identical. A 20-character bar using smooth geometric symbols gives twice the visual resolution, letting users see subtle budget differences clearly."),
             ("Why did you create a custom BudgetWiseException class?",
-             "Instead of generic exceptions, BudgetWiseException provides domain-specific ErrorCode enums (like INSUFFICIENT_FUNDS or CREDIT_LIMIT_EXCEEDED), making error handling typed, predictable, and robust."),
+             "Instead of generic runtime exceptions, BudgetWiseException provides domain-specific ErrorCode enums (like INSUFFICIENT_FUNDS or CREDIT_LIMIT_EXCEEDED), making error handling typed, predictable, and robust."),
             ("How did you ensure monetary precision across the entire app?",
              "Every single financial calculation uses BigDecimal with scale-2 and RoundingMode.HALF_UP. We strictly banned double/float for money to prevent floating-point rounding errors.")
         ]
