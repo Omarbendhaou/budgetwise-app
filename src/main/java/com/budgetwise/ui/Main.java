@@ -137,9 +137,11 @@ public class Main {
                         BigDecimal spent = analyzer.calculateSpending(currentMonth, b.getCategory(), transactions);
                         double pct = b.calculateUsagePercentage(spent);
                         String badge = pct >= 100.0 ? "[CRITICAL EXCEEDED]" : (pct >= 80.0 ? "[WARNING]" : "[NORMAL]");
-                        String bar = renderProgressBar(spent, b.getLimit(), 10);
-                        System.out.printf("  %-15s %s Spent $%7.2f / $%7.2f (%5.1f%%) %s%n",
-                                b.getCategory(), bar, spent, b.getLimit(), pct, badge);
+                        String bar = renderProgressBar(spent, b.getLimit(), 20);
+                        String spentStr = "$" + String.format("%.2f", spent);
+                        String limitStr = "$" + String.format("%.2f", b.getLimit());
+                        System.out.printf("  %-15s %s  %9s / %-9s (%5.1f%%)  %s%n",
+                                b.getCategory(), bar, spentStr, limitStr, pct, badge);
                     }
                     int healthScore = advisor.calculateFinancialHealthScore(budgets, transactions, currentMonth);
                     System.out.printf("%n  Financial Health Score: %d/100 [%s]%n",
@@ -192,16 +194,17 @@ public class Main {
     }
 
     /**
-     * Renders a clean graphical progress bar using universally compatible ASCII characters.
+     * Renders a sleek modern progress bar using smooth Unicode characters.
      */
     public static String renderProgressBar(BigDecimal spent, BigDecimal limit, int width) {
-        if (limit == null || limit.compareTo(BigDecimal.ZERO) <= 0) return "[----------]";
+        if (limit == null || limit.compareTo(BigDecimal.ZERO) <= 0) {
+            return "▱".repeat(Math.max(1, width));
+        }
         double ratio = spent.divide(limit, 4, RoundingMode.HALF_UP).doubleValue();
         int filled = Math.min(width, (int) Math.round(ratio * width));
-        StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < filled; i++) sb.append("=");
-        for (int i = filled; i < width; i++) sb.append("-");
-        sb.append("]");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < filled; i++) sb.append("▰");
+        for (int i = filled; i < width; i++) sb.append("▱");
         return sb.toString();
     }
 
@@ -257,7 +260,7 @@ public class Main {
         BigDecimal spentS1 = analyzer.calculateSpending(nov2026, Category.FOOD, txList);
         System.out.printf("Food spending: $%.2f of $%.2f budget (%.1f%%) %s - Status: NORMAL%n",
                 spentS1, foodBudget.getLimit(), foodBudget.calculateUsagePercentage(spentS1),
-                renderProgressBar(spentS1, foodBudget.getLimit(), 10));
+                renderProgressBar(spentS1, foodBudget.getLimit(), 20));
 
         // --- SCENARIO 2: BUDGET THRESHOLD EXCEEDED & ANOMALY ALERT ---
         System.out.println("\n>>> SCENARIO 2: Budget Exceeded Threshold & Anomaly Alerts (Observer Pattern) <<<");
@@ -273,7 +276,7 @@ public class Main {
 
         BigDecimal updatedFood = analyzer.calculateSpending(nov2026, Category.FOOD, txList);
         System.out.printf("Updated Food Utilization: %s $%.2f / $%.2f (%.1f%%)%n",
-                renderProgressBar(updatedFood, foodBudget.getLimit(), 10),
+                renderProgressBar(updatedFood, foodBudget.getLimit(), 20),
                 updatedFood, foodBudget.getLimit(), foodBudget.calculateUsagePercentage(updatedFood));
 
         // --- SCENARIO 3: STRATEGY SWAPPING, COMPARABLE SORTING & AI COACHING ---
