@@ -87,7 +87,7 @@ public class Main {
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
-                case "1":
+                case "1": {
                     System.out.println("\n[ACCOUNTS]");
                     for (int i = 0; i < accounts.size(); i++) {
                         System.out.printf("  [%d] %s%n", (i + 1), accounts.get(i));
@@ -96,10 +96,10 @@ public class Main {
                     if ("y".equalsIgnoreCase(scanner.nextLine().trim())) {
                         try {
                             System.out.print("Transfer amount ($): ");
-                            BigDecimal amt = new BigDecimal(scanner.nextLine().trim());
+                            BigDecimal transferAmt = new BigDecimal(scanner.nextLine().trim());
                             Account source = accounts.get(0);
                             Account target = accounts.get(1);
-                            boolean ok = source.transferTo(target, amt, "Card Payment Transfer");
+                            boolean ok = source.transferTo(target, transferAmt, "Card Payment Transfer");
                             if (ok) {
                                 System.out.printf("Transfer successful! New balances:%n  %s%n  %s%n", source, target);
                             } else {
@@ -112,8 +112,9 @@ public class Main {
                         }
                     }
                     break;
+                }
 
-                case "2":
+                case "2": {
                     System.out.println("\n[RECORD NEW TRANSACTION]");
                     System.out.println("Select Account:");
                     for (int i = 0; i < accounts.size(); i++) {
@@ -159,10 +160,10 @@ public class Main {
                     if (desc.isEmpty()) desc = (txType == Transaction.Type.INCOME ? "Income" : "Expense");
 
                     System.out.print("Amount ($): ");
-                    BigDecimal amt;
+                    BigDecimal txAmount;
                     try {
-                        amt = new BigDecimal(scanner.nextLine().trim());
-                        if (amt.compareTo(BigDecimal.ZERO) <= 0) {
+                        txAmount = new BigDecimal(scanner.nextLine().trim());
+                        if (txAmount.compareTo(BigDecimal.ZERO) <= 0) {
                             System.out.println("Amount must be greater than zero.");
                             break;
                         }
@@ -174,9 +175,9 @@ public class Main {
                     // Enforce domain account invariants
                     try {
                         if (txType == Transaction.Type.EXPENSE) {
-                            chosenAccount.withdraw(amt);
+                            chosenAccount.withdraw(txAmount);
                         } else {
-                            chosenAccount.deposit(amt);
+                            chosenAccount.deposit(txAmount);
                         }
                     } catch (BudgetWiseException e) {
                         System.out.println("\n[TRANSACTION REJECTED] " + e.getMessage() + " (Error Code: " + e.getErrorCode() + ")");
@@ -187,7 +188,7 @@ public class Main {
                     }
 
                     String txId = "TX-" + String.format("%03d", transactions.size() + 1);
-                    Transaction newTx = new Transaction(txId, chosenAccount.getId(), LocalDate.now(), desc, amt, txType, chosenCategory);
+                    Transaction newTx = new Transaction(txId, chosenAccount.getId(), LocalDate.now(), desc, txAmount, txType, chosenCategory);
                     transactions.add(newTx);
 
                     try {
@@ -196,7 +197,7 @@ public class Main {
                         System.out.println("Warning: could not persist to CSV: " + e.getMessage());
                     }
 
-                    System.out.printf("%n  ✓ Success! %s recorded: %s ($%.2f)%n", txType, desc, amt);
+                    System.out.printf("%n  ✓ Success! %s recorded: %s ($%.2f)%n", txType, desc, txAmount);
                     System.out.printf("  ✓ Updated balance for %s: $%.2f%n", chosenAccount.getName(), chosenAccount.getBalance());
 
                     // Live Observer pattern evaluation!
@@ -207,6 +208,7 @@ public class Main {
                         }
                     }
                     break;
+                }
 
                 case "3":
                     System.out.println("\n[TRANSACTIONS]");
