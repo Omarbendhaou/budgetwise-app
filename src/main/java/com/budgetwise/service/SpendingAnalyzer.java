@@ -12,17 +12,19 @@ import com.budgetwise.strategy.SpendingStrategy;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
  * Controller service orchestrating transactions, budgets, strategies, and anomaly rules.
+ * Provides spending calculations and automated anomaly detection.
  */
 public class SpendingAnalyzer {
     private SpendingStrategy strategy;
     private final List<SpendingRule> rules;
 
     public SpendingAnalyzer(SpendingStrategy strategy) {
-        this.strategy = strategy != null ? strategy : new MonthlyTotalStrategy();
+        this.strategy = (strategy != null) ? strategy : new MonthlyTotalStrategy();
         this.rules = new ArrayList<>();
         this.rules.add(new BudgetThresholdRule());
         this.rules.add(new LargePurchaseRule());
@@ -49,7 +51,7 @@ public class SpendingAnalyzer {
     }
 
     public List<SpendingRule> getRules() {
-        return rules;
+        return Collections.unmodifiableList(rules);
     }
 
     public BigDecimal calculateSpending(YearMonth month, Category category, List<Transaction> transactions) {
@@ -58,10 +60,12 @@ public class SpendingAnalyzer {
 
     public List<Alert> runAnalysis(YearMonth month, List<Transaction> transactions, List<Budget> budgets) {
         List<Alert> alerts = new ArrayList<>();
-        if (transactions == null) return alerts;
+        if (transactions == null || month == null) {
+            return alerts;
+        }
 
         for (Transaction tx : transactions) {
-            if (YearMonth.from(tx.getDate()).equals(month)) {
+            if (tx.getType() == Transaction.Type.EXPENSE && YearMonth.from(tx.getDate()).equals(month)) {
                 Budget matchingBudget = null;
                 if (budgets != null) {
                     for (Budget b : budgets) {
