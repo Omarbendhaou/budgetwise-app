@@ -259,32 +259,32 @@ def generate_all_members():
             ("AlertListener.java", "Observer interface for real-time alert notifications demonstrating the Gang-of-Four Observer Pattern."),
             ("BudgetThresholdRule.java", "Evaluates spending against budget: fires WARNING at >= 80% and CRITICAL when budget is exceeded (>= 100%)."),
             ("LargePurchaseRule.java", "Flags individual impulse purchases exceeding $150.00 as a WARNING anomaly."),
-            ("SavingsAdvisor.java", "AI decision support service that calculates savings advice and computes the 0-100 Financial Health Score."),
+            ("SavingsAdvisor.java", "AI decision support service that calculates savings advice, 0-100 Financial Health Score, and 'What-If' purchase simulations."),
             ("FinancialGoal.java", "Tracks goal targets, saved amounts, deadlines, and calculates required monthly pace: (target - saved) / months."),
             ("Alert.java", "Value object encapsulating the rule name, message, and severity (INFO, WARNING, CRITICAL).")
         ],
         oop_focus=[
             ("Rule Engine Architecture", "Pluggable rule evaluation where SpendingAnalyzer maintains a List<SpendingRule> and runs all active rules polymorphically."),
             ("Observer Design Pattern", "AlertListener provides a real-time event subscription mechanism. Triggered both in batch analysis and live when users record transactions."),
-            ("AI Decision Support & Scoring", "SavingsAdvisor analyzes spending concentration ratios across categories, calculates a 0-100 Health Score, and recommends 25% cuts."),
+            ("AI Decision Support & 'What-If' Sandbox", "SavingsAdvisor simulates prospective purchases without mutating account state, computing budget utilization deltas, score drops, and goal delays."),
             ("Value Objects & Enums", "Alert and Alert.Severity provide structured, immutable anomaly reporting.")
         ],
         tests=[
             ("src/test/java/com/budgetwise/rule/SpendingRuleTest.java", "Tests that BudgetThresholdRule triggers 80% warnings and 100% critical alerts, and LargePurchaseRule flags > $150 purchases."),
-            ("src/test/java/com/budgetwise/service/SavingsAdvisorTest.java", "Tests goal pace calculation ($200/mo needed), category cut advice, and the 0-100 Financial Health Score.")
+            ("src/test/java/com/budgetwise/service/SavingsAdvisorTest.java", "Tests goal pace calculation, category cut advice, 0-100 Health Score, and the 'What-If' Purchase Simulator (3 tests).")
         ],
         duties=[
             (1, "Create and checkout your branch: <code>git checkout -b feature/rules-and-advisor</code>"),
-            (2, "Import the project into your IDE and inspect <code>com.budgetwise.rule</code> and <code>AlertListener.java</code>."),
+            (2, "Import the project into your IDE and inspect <code>com.budgetwise.rule</code> and <code>SavingsAdvisor.java</code>."),
             (3, "Run <code>SpendingRuleTest.java</code> and <code>SavingsAdvisorTest.java</code> in NetBeans (Alt+F6)."),
-            (4, "Demonstrate in Main.java how entering a $200 dinner immediately emits a live Observer alert to the console."),
+            (4, "Demonstrate Option 8 ('What-If' Simulation) in Main.java to show how AI predicts budget breaches without spending real money."),
             (5, "Push your branch: <code>git push -u origin feature/rules-and-advisor</code>.")
         ],
         qna=[
             ("How does your project implement the Observer Pattern?",
              "We created AlertListener as an observer interface. When a new transaction is recorded or analyzed, SpendingAnalyzer evaluates active rules and invokes onAlertTriggered() on all registered listeners, completely decoupling anomaly detection from presentation."),
-            ("How does your rule engine detect anomalies?",
-             "Every rule implements SpendingRule. When evaluateTransaction() or runAnalysis() executes, it iterates through registered rules polymorphically. BudgetThresholdRule checks budget utilization percentages, while LargePurchaseRule flags single purchases over $150."),
+            ("How does the 'What-If' spending simulator work?",
+             "In SavingsAdvisor.simulatePurchaseImpact(), we take a proposed purchase amount and category, and project its impact on budget utilization, Financial Health Score, and savings goals without mutating account balances or CSV files, returning intelligent recommendations."),
             ("How is the Financial Health Score computed?",
              "Starting at 100 points, it deducts 25 points for every budget exceeded and 10 points for warning-level budgets, providing a transparent 0-100 discipline metric.")
         ]
@@ -301,7 +301,7 @@ def generate_all_members():
         classes_owned=[
             ("BudgetWiseException.java", "Domain exception hierarchy with ErrorCode enum (INSUFFICIENT_FUNDS, CREDIT_LIMIT_EXCEEDED, etc.) extending IllegalStateException."),
             ("CsvStorage.java", "File persistence utility using standard BufferedReader and PrintWriter with explicit StandardCharsets.UTF_8 encoding."),
-            ("Main.java", "Interactive 11-option console CLI with clean-slate startup, live real-time transaction recording, smooth Unicode gauges, and 3-scenario demo backup."),
+            ("Main.java", "Interactive 12-option console CLI with clean-slate startup, live transaction recording, 'What-If' AI simulator, and 3-scenario demo backup."),
             ("pom.xml", "Maven build configuration configuring Java 21 LTS release, compiler plugins, and JUnit 5 Jupiter test dependencies."),
             ("BudgetWise_UML_Diagram.drawio", "Clean 4-column planar UML class diagram with zero line crossings."),
             ("Overall Integration", "Glues together domain models, strategies, rules, CSV persistence, and advisory services.")
@@ -313,7 +313,7 @@ def generate_all_members():
             ("Deterministic Scenario Demos", "Built-in automated execution of the 3 scenarios required by the professor's specification.")
         ],
         tests=[
-            ("All 5 Test Suites (16 Tests)", "Runs AccountTest, StrategyTest, SpendingRuleTest, CsvStorageTest, and SavingsAdvisorTest to verify 100% passing tests.")
+            ("All 5 Test Suites (17 Tests)", "Runs AccountTest, StrategyTest, SpendingRuleTest, CsvStorageTest, and SavingsAdvisorTest to verify 100% passing tests.")
         ],
         duties=[
             (1, "Open Apache NetBeans and run the test suite with Alt+F6 (confirm 16/16 green tests)."),

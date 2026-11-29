@@ -79,15 +79,16 @@ When launching `Main.java` in Apache NetBeans, the user enters an interactive co
 --- MAIN MENU ---
 1. View Accounts & Transfer Funds
 2. Record New Transaction (Expense / Income) [Live Real-Time]
-3. View Transactions (Sort by Date / Amount)
+3. View Transactions (Filter by Category / Sort by Date & Amount)
 4. View Category Budgets (With Progress Bars & Health Score)
 5. Run Spending Anomaly & Alert Watchdog (Observer Pattern)
-6. View Official Monthly Statement & Stream Breakdown
+6. View Official Monthly Statement & Stream Breakdown (File Export)
 7. View Financial Goals & AI Savings Recommendations
-8. Clear All Transactions (Start Fresh Clean Slate)
-9. Load Sample Starter Transactions (Optional)
-10. Run Automated 3-Scenario Defense Demo (Backup)
-11. Exit Application
+8. Simulate Purchase ("What-If" AI Decision Sandbox)
+9. Clear All Transactions (Start Fresh Clean Slate)
+10. Load Sample Starter Transactions (Optional)
+11. Run Automated 3-Scenario Defense Demo (Backup)
+12. Exit Application
 ```
 
 ### Key Workflow Highlights:
@@ -96,12 +97,13 @@ When launching `Main.java` in Apache NetBeans, the user enters an interactive co
 - **Option 3 (Stream Filtering & Sorting):** Allows dynamic filtering by All, Category (`FOOD`, `ENTERTAINMENT`, etc.), Expenses Only, or Income Only using Java 21 Streams (`.filter(...)`), followed by sorting via `Comparable` (Date) or `Comparator` (Amount).
 - **Option 4 (Solid Fintech Gauges):** Renders high-resolution 20-character bars (`[█████████████████░░░]`) with clean currency formatting (`$330.50 / $400.00`).
 - **Option 6 (Official Statement & File Export):** Renders the monthly statement with stream category breakdown and provides a 1-click option to export directly to `data/statement_YYYY-MM.txt` using UTF-8 `PrintWriter`.
-- **Option 8 & 9 (Reset & Presets):** Reset back to 0 in 1 second, or load sample starter data instantly.
-- **Option 10 (Automated Demo):** Runs all 3 complex defense scenarios in 10 seconds as a backup for oral defense.
+- **Option 8 ("What-If" AI Spending Simulator):** Simulates a prospective purchase without spending real money. Calculates projected category utilization, Financial Health Score drops, savings goal delays, and provides an actionable recommendation (`RECONSIDER OR DELAY`, `PROCEED WITH CAUTION`, or `APPROVED`).
+- **Option 9 & 10 (Reset & Presets):** Reset back to 0 in 1 second, or load sample starter data instantly.
+- **Option 11 (Automated Demo):** Runs all 3 complex defense scenarios in 10 seconds as a backup for oral defense.
 
 ---
 
-## 5. Automated JUnit 5 Test Suite (16 Tests)
+## 5. Automated JUnit 5 Test Suite (17 Tests)
 
 Run with <kbd>Alt</kbd> + <kbd>F6</kbd> in Apache NetBeans:
 
@@ -121,9 +123,10 @@ Run with <kbd>Alt</kbd> + <kbd>F6</kbd> in Apache NetBeans:
    - `LargePurchaseRule` flags expenses > $150.00.
    - `AlertListener` Observer pattern notification verification.
    - Java 21 Streams category aggregation and bank statement generator.
-4. **`SavingsAdvisorTest.java` (2 tests):**
+4. **`SavingsAdvisorTest.java` (3 tests):**
    - Goal pace calculation ($200/mo) and discretionary spending cut advice.
    - Financial Health Score computation (100 - penalties).
+   - The "What-If" purchase simulator verifying projected budget breaches and recommendations.
 5. **`CsvStorageTest.java` (1 test):**
    - Round-trip file persistence test verifying UTF-8 encoding, dates, and amounts.
 

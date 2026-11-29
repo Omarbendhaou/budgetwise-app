@@ -53,4 +53,22 @@ public class SavingsAdvisorTest {
         assertEquals(75, score);
         assertEquals("GOOD - MINOR BUDGET PRESSURE", advisor.getHealthRating(score));
     }
+
+    @Test
+    public void testSimulatePurchaseImpact() {
+        YearMonth month = YearMonth.of(2026, 11);
+        List<Budget> budgets = List.of(new Budget(Category.FOOD, month, new BigDecimal("200.00")));
+        List<Transaction> txs = List.of(new Transaction("T1", "A1", LocalDate.of(2026, 11, 2), "Groceries",
+                new BigDecimal("150.00"), Transaction.Type.EXPENSE, Category.FOOD));
+        FinancialGoal goal = new FinancialGoal("Trip", new BigDecimal("1000.00"), new BigDecimal("200.00"), YearMonth.of(2027, 3));
+
+        SavingsAdvisor advisor = new SavingsAdvisor();
+        // Proposed purchase of $100.00 will push Food from $150 to $250 (125% -> exceeds budget)
+        String report = advisor.simulatePurchaseImpact(Category.FOOD, new BigDecimal("100.00"), budgets, txs, month, goal);
+
+        assertNotNull(report);
+        assertTrue(report.contains("AI 'WHAT-IF' PURCHASE SIMULATION REPORT"));
+        assertTrue(report.contains("CRITICAL ALERT"));
+        assertTrue(report.contains("RECONSIDER OR DELAY"));
+    }
 }

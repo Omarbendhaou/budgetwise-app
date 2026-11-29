@@ -81,16 +81,17 @@ public class Main {
             System.out.println("\n--- MAIN MENU ---");
             System.out.println("1. View Accounts & Transfer Funds");
             System.out.println("2. Record New Transaction (Expense / Income) [Live Real-Time]");
-            System.out.println("3. View Transactions (Sort by Date / Amount)");
+            System.out.println("3. View Transactions (Filter by Category / Sort by Date & Amount)");
             System.out.println("4. View Category Budgets (With Progress Bars & Health Score)");
             System.out.println("5. Run Spending Anomaly & Alert Watchdog (Observer Pattern)");
-            System.out.println("6. View Official Monthly Statement & Stream Breakdown");
+            System.out.println("6. View Official Monthly Statement & Stream Breakdown (File Export)");
             System.out.println("7. View Financial Goals & AI Savings Recommendations");
-            System.out.println("8. Clear All Transactions (Start Fresh Clean Slate)");
-            System.out.println("9. Load Sample Starter Transactions (Optional)");
-            System.out.println("10. Run Automated 3-Scenario Defense Demo (Backup)");
-            System.out.println("11. Exit Application");
-            System.out.print("Select an option (1-11): ");
+            System.out.println("8. Simulate Purchase (\"What-If\" AI Decision Sandbox)");
+            System.out.println("9. Clear All Transactions (Start Fresh Clean Slate)");
+            System.out.println("10. Load Sample Starter Transactions (Optional)");
+            System.out.println("11. Run Automated 3-Scenario Defense Demo (Backup)");
+            System.out.println("12. Exit Application");
+            System.out.print("Select an option (1-12): ");
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
@@ -352,7 +353,42 @@ public class Main {
                     }
                     break;
 
-                case "8":
+                case "8": {
+                    System.out.println("\n--- SIMULATE PURCHASE (\"WHAT-IF\" AI DECISION SANDBOX) ---");
+                    System.out.println("Note: This simulates the purchase impact WITHOUT deducting real money.");
+                    System.out.println("\nSelect Category to Simulate:");
+                    Category[] cats = Category.values();
+                    for (int i = 0; i < cats.length; i++) {
+                        System.out.printf("  [%d] %s%n", (i + 1), cats[i]);
+                    }
+                    System.out.print("Choose category (1-" + cats.length + "): ");
+                    Category simCat = Category.OTHER;
+                    try {
+                        int cIdx = Integer.parseInt(scanner.nextLine().trim()) - 1;
+                        if (cIdx >= 0 && cIdx < cats.length) {
+                            simCat = cats[cIdx];
+                        }
+                    } catch (Exception ignored) {}
+
+                    System.out.print("Proposed Purchase Amount ($): ");
+                    BigDecimal simAmount;
+                    try {
+                        simAmount = new BigDecimal(scanner.nextLine().trim());
+                        if (simAmount.compareTo(BigDecimal.ZERO) <= 0) {
+                            System.out.println("Proposed amount must be greater than zero.");
+                            break;
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Invalid amount format.");
+                        break;
+                    }
+
+                    String simReport = advisor.simulatePurchaseImpact(simCat, simAmount, budgets, transactions, currentMonth, goal);
+                    System.out.print(simReport);
+                    break;
+                }
+
+                case "9":
                     System.out.print("Clear all transactions and start fresh? (y/n): ");
                     if ("y".equalsIgnoreCase(scanner.nextLine().trim())) {
                         transactions.clear();
@@ -363,7 +399,7 @@ public class Main {
                     }
                     break;
 
-                case "9":
+                case "10":
                     transactions.clear();
                     transactions.add(new Transaction("TX-001", "CHK-101", LocalDate.of(2026, 11, 2), "Monthly Salary", new BigDecimal("3200.00"), Transaction.Type.INCOME, Category.OTHER));
                     transactions.add(new Transaction("TX-002", "CHK-101", LocalDate.of(2026, 11, 4), "Supermarket Groceries", new BigDecimal("145.50"), Transaction.Type.EXPENSE, Category.FOOD));
@@ -375,17 +411,17 @@ public class Main {
                     System.out.println("Sample starter transactions loaded and saved to CSV.");
                     break;
 
-                case "10":
+                case "11":
                     runAutomatedDemonstrations();
                     break;
 
-                case "11":
+                case "12":
                     running = false;
                     System.out.println("\nExiting BudgetWise. Goodbye!");
                     break;
 
                 default:
-                    System.out.println("Invalid selection. Please choose 1-11.");
+                    System.out.println("Invalid selection. Please choose 1-12.");
             }
         }
     }
