@@ -93,7 +93,9 @@ When launching `Main.java` in Apache NetBeans, the user enters an interactive co
 ### Key Workflow Highlights:
 - **Clean Slate Startup:** Starts with 0 transactions so all category budgets begin at 0% and the Financial Health Score starts at 100/100 [EXCELLENT].
 - **Option 2 (Live Entry):** Prompts for account, expense/income, category, description, and amount. Catches `BudgetWiseException` if checking overdrafts, saves to `transactions.csv`, and triggers live **Observer Pattern** alerts on screen!
-- **Option 4 (Smooth Unicode Gauges):** Renders high-resolution 20-character bars (`▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱`) with clean currency formatting (`$330.50 / $400.00`).
+- **Option 3 (Stream Filtering & Sorting):** Allows dynamic filtering by All, Category (`FOOD`, `ENTERTAINMENT`, etc.), Expenses Only, or Income Only using Java 21 Streams (`.filter(...)`), followed by sorting via `Comparable` (Date) or `Comparator` (Amount).
+- **Option 4 (Solid Fintech Gauges):** Renders high-resolution 20-character bars (`[█████████████████░░░]`) with clean currency formatting (`$330.50 / $400.00`).
+- **Option 6 (Official Statement & File Export):** Renders the monthly statement with stream category breakdown and provides a 1-click option to export directly to `data/statement_YYYY-MM.txt` using UTF-8 `PrintWriter`.
 - **Option 8 & 9 (Reset & Presets):** Reset back to 0 in 1 second, or load sample starter data instantly.
 - **Option 10 (Automated Demo):** Runs all 3 complex defense scenarios in 10 seconds as a backup for oral defense.
 
