@@ -7,7 +7,8 @@ import com.budgetwise.service.SpendingAnalyzer;
 import com.budgetwise.storage.CsvStorage;
 import com.budgetwise.strategy.MonthlyTotalStrategy;
 import com.budgetwise.strategy.RollingAverageStrategy;
-import java.io.File;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -216,26 +217,70 @@ public class Main {
                     break;
                 }
 
-                case "3":
+                case "3": {
                     System.out.println("\n[TRANSACTIONS]");
                     if (transactions.isEmpty()) {
                         System.out.println("  No transactions recorded yet. Use Option 2 to record a transaction!");
                         break;
                     }
-                    System.out.println("Sort option: 1 = Date Newest (Comparable), 2 = Highest Amount (Comparator): ");
-                    String sortOpt = scanner.nextLine().trim();
+
+                    System.out.println("Filter by: (1) All  (2) Specific Category  (3) Expenses Only  (4) Income Only");
+                    System.out.print("Select filter (1-4, default=1): ");
+                    String filterOpt = scanner.nextLine().trim();
+
                     List<Transaction> displayList = new ArrayList<>(transactions);
-                    if ("2".equals(sortOpt)) {
-                        displayList.sort(Transaction.BY_AMOUNT_DESC);
-                        System.out.println("--- Sorted by Highest Amount First (Comparator) ---");
-                    } else {
-                        Collections.sort(displayList); // Uses Transaction.compareTo
-                        System.out.println("--- Sorted by Date Newest First (Comparable) ---");
+                    String filterDesc = "All Transactions";
+
+                    if ("2".equals(filterOpt)) {
+                        System.out.println("Select Category to filter:");
+                        Category[] cats = Category.values();
+                        for (int i = 0; i < cats.length; i++) {
+                            System.out.printf("  [%d] %s%n", (i + 1), cats[i]);
+                        }
+                        System.out.print("Choose category (1-" + cats.length + "): ");
+                        try {
+                            int catIdx = Integer.parseInt(scanner.nextLine().trim()) - 1;
+                            if (catIdx >= 0 && catIdx < cats.length) {
+                                Category chosenCat = cats[catIdx];
+                                displayList = displayList.stream()
+                                        .filter(tx -> tx.getCategory() == chosenCat)
+                                        .toList();
+                                filterDesc = "Category: " + chosenCat;
+                            }
+                        } catch (Exception ignored) {}
+                    } else if ("3".equals(filterOpt)) {
+                        displayList = displayList.stream()
+                                .filter(tx -> tx.getType() == Transaction.Type.EXPENSE)
+                                .toList();
+                        filterDesc = "Expenses Only";
+                    } else if ("4".equals(filterOpt)) {
+                        displayList = displayList.stream()
+                                .filter(tx -> tx.getType() == Transaction.Type.INCOME)
+                                .toList();
+                        filterDesc = "Income Only";
                     }
-                    for (Transaction tx : displayList) {
+
+                    if (displayList.isEmpty()) {
+                        System.out.println("  No transactions matching filter [" + filterDesc + "].");
+                        break;
+                    }
+
+                    System.out.print("Sort by: (1) Date Newest (Comparable)  (2) Highest Amount (Comparator) [default=1]: ");
+                    String sortOpt = scanner.nextLine().trim();
+                    List<Transaction> sortedList = new ArrayList<>(displayList);
+                    if ("2".equals(sortOpt)) {
+                        sortedList.sort(Transaction.BY_AMOUNT_DESC);
+                        System.out.println("--- " + filterDesc + " (Sorted by Highest Amount First - Comparator) ---");
+                    } else {
+                        Collections.sort(sortedList); // Uses Transaction.compareTo
+                        System.out.println("--- " + filterDesc + " (Sorted by Date Newest First - Comparable) ---");
+                    }
+                    for (Transaction tx : sortedList) {
                         System.out.println("  " + tx);
                     }
+                    System.out.println("  Total matching: " + sortedList.size() + " transaction(s)");
                     break;
+                }
 
                 case "4":
                     System.out.println("\n[MONTHLY BUDGET STATUS: " + currentMonth + "]");
@@ -267,14 +312,37 @@ public class Main {
                     }
                     break;
 
-                case "6":
+                case "6": {
                     System.out.println();
                     Account primaryAcc = accounts.isEmpty() ? null : accounts.get(0);
-                    System.out.print(analyzer.generateMonthlyStatement(currentMonth, primaryAcc, transactions, budgets));
+                    String statementText = analyzer.generateMonthlyStatement(currentMonth, primaryAcc, transactions, budgets);
+                    System.out.print(statementText);
                     System.out.println("Category Spending Breakdown (Java 21 Streams):");
-                    analyzer.getCategorySpendingBreakdown(currentMonth, transactions).forEach((cat, amt) ->
-                            System.out.printf("  • %-16s: $%.2f%n", cat, amt));
+                    StringBuilder breakdownText = new StringBuilder();
+                    breakdownText.append("\nCategory Spending Breakdown (Java 21 Streams):\n");
+                    analyzer.getCategorySpendingBreakdown(currentMonth, transactions).forEach((cat, amt) -> {
+                        String line = String.format("  • %-16s: $%.2f%n", cat, amt);
+                        System.out.print(line);
+                        breakdownText.append(line);
+                    });
+
+                    System.out.print("\nExport official statement to disk? (y/n): ");
+                    if ("y".equalsIgnoreCase(scanner.nextLine().trim())) {
+                        File statementFile = new File("data/statement_" + currentMonth + ".txt");
+                        try {
+                            File parent = statementFile.getParentFile();
+                            if (parent != null && !parent.exists()) parent.mkdirs();
+                            try (PrintWriter pw = new PrintWriter(new FileWriter(statementFile, StandardCharsets.UTF_8))) {
+                                pw.print(statementText);
+                                pw.println(breakdownText.toString());
+                            }
+                            System.out.println("  ✓ Statement successfully exported to: " + statementFile.getPath());
+                        } catch (Exception e) {
+                            System.out.println("  Error exporting statement: " + e.getMessage());
+                        }
+                    }
                     break;
+                }
 
                 case "7":
                     System.out.println("\n[AI SAVINGS ADVISOR]");
