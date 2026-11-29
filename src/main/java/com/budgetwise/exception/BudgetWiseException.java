@@ -5,6 +5,7 @@ package com.budgetwise.exception;
  * Extends IllegalStateException for seamless backward compatibility.
  */
 public class BudgetWiseException extends IllegalStateException {
+    private static final long serialVersionUID = 1L;
 
     public enum ErrorCode {
         INSUFFICIENT_FUNDS,

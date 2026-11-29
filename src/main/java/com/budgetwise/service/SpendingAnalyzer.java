@@ -73,7 +73,7 @@ public class SpendingAnalyzer {
                 }
                 for (SpendingRule rule : rules) {
                     Alert alert = rule.evaluate(tx, transactions, matchingBudget);
-                    if (alert != null) {
+                    if (alert != null && !alerts.contains(alert)) {
                         alerts.add(alert);
                     }
                 }

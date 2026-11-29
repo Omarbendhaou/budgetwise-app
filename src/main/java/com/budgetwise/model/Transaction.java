@@ -60,7 +60,7 @@ public final class Transaction implements Comparable<Transaction> {
      */
     @Override
     public int compareTo(Transaction other) {
-        if (other == null) return 1;
+        Objects.requireNonNull(other, "Transaction to compare cannot be null");
         int dateComparison = other.date.compareTo(this.date); // Newest first
         if (dateComparison != 0) {
             return dateComparison;

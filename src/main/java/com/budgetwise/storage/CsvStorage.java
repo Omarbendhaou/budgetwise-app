@@ -4,12 +4,13 @@ import com.budgetwise.model.Category;
 import com.budgetwise.model.Transaction;
 import java.io.*;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Clean CSV file persistence for transactions using standard BufferedReader and PrintWriter.
+ * Clean CSV file persistence for transactions using standard BufferedReader and PrintWriter with UTF-8 encoding.
  */
 public class CsvStorage {
 
@@ -17,7 +18,7 @@ public class CsvStorage {
         List<Transaction> list = new ArrayList<>();
         if (!file.exists()) return list;
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8))) {
             String line = reader.readLine(); // skip header: id,accountId,date,description,amount,type,category
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
@@ -43,7 +44,7 @@ public class CsvStorage {
         if (parent != null && !parent.exists()) {
             parent.mkdirs();
         }
-        try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(file, StandardCharsets.UTF_8))) {
             writer.println("id,accountId,date,description,amount,type,category");
             for (Transaction tx : transactions) {
                 writer.printf("%s,%s,%s,%s,%.2f,%s,%s%n",
