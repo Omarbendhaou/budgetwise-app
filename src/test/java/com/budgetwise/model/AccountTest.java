@@ -9,6 +9,9 @@ import java.util.Collections;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests verifying Account invariants and Transaction sorting contracts.
+ */
 public class AccountTest {
 
     @Test

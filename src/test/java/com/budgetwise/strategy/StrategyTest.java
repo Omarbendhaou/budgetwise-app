@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests verifying spending calculation strategies.
+ */
 public class StrategyTest {
 
     @Test

@@ -12,6 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests verifying financial goal pace calculation and savings advice generation.
+ */
 public class SavingsAdvisorTest {
 
     @Test

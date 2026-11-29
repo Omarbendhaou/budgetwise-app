@@ -1,6 +1,9 @@
 package com.budgetwise.rule;
 
-import com.budgetwise.model.*;
+import com.budgetwise.model.Alert;
+import com.budgetwise.model.Budget;
+import com.budgetwise.model.Category;
+import com.budgetwise.model.Transaction;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -9,6 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests verifying spending rule evaluations.
+ */
 public class SpendingRuleTest {
 
     @Test
