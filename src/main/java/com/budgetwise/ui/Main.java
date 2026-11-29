@@ -317,17 +317,19 @@ public class Main {
     }
 
     /**
-     * Renders a sleek modern progress bar using smooth Unicode characters.
+     * Renders a high-contrast, universally compatible progress bar guaranteed to display
+     * cleanly on all Windows and NetBeans consoles without question mark encoding artifacts.
      */
     public static String renderProgressBar(BigDecimal spent, BigDecimal limit, int width) {
         if (limit == null || limit.compareTo(BigDecimal.ZERO) <= 0) {
-            return "▱".repeat(Math.max(1, width));
+            return "[" + ".".repeat(Math.max(1, width)) + "]";
         }
         double ratio = spent.divide(limit, 4, RoundingMode.HALF_UP).doubleValue();
         int filled = Math.min(width, (int) Math.round(ratio * width));
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < filled; i++) sb.append("▰");
-        for (int i = filled; i < width; i++) sb.append("▱");
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < filled; i++) sb.append("#");
+        for (int i = filled; i < width; i++) sb.append(".");
+        sb.append("]");
         return sb.toString();
     }
 
