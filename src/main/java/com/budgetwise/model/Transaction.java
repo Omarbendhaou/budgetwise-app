@@ -3,12 +3,14 @@ package com.budgetwise.model;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.Objects;
 
 /**
  * Immutable financial transaction entity using scale-2 BigDecimal for monetary precision.
+ * Implements Comparable for date-based ordering and provides custom Comparators.
  */
-public final class Transaction {
+public final class Transaction implements Comparable<Transaction> {
     public enum Type { INCOME, EXPENSE }
 
     private final String id;
@@ -18,6 +20,18 @@ public final class Transaction {
     private final BigDecimal amount;
     private final Type type;
     private final Category category;
+
+    /**
+     * Comparator for sorting transactions by amount descending (highest amount first).
+     */
+    public static final Comparator<Transaction> BY_AMOUNT_DESC =
+            (t1, t2) -> t2.getAmount().compareTo(t1.getAmount());
+
+    /**
+     * Comparator for sorting transactions by category alphabetically, then by date.
+     */
+    public static final Comparator<Transaction> BY_CATEGORY =
+            Comparator.comparing(Transaction::getCategory).thenComparing(Transaction::getDate);
 
     public Transaction(String id, String accountId, LocalDate date, String description,
                        BigDecimal amount, Type type, Category category) {
@@ -40,6 +54,19 @@ public final class Transaction {
     public BigDecimal getAmount() { return amount; }
     public Type getType() { return type; }
     public Category getCategory() { return category; }
+
+    /**
+     * Natural order: sorts newest transactions first; breaks ties by transaction ID.
+     */
+    @Override
+    public int compareTo(Transaction other) {
+        if (other == null) return 1;
+        int dateComparison = other.date.compareTo(this.date); // Newest first
+        if (dateComparison != 0) {
+            return dateComparison;
+        }
+        return this.id.compareTo(other.id);
+    }
 
     @Override
     public String toString() {

@@ -1,5 +1,6 @@
 package com.budgetwise.service;
 
+import com.budgetwise.model.Budget;
 import com.budgetwise.model.Category;
 import com.budgetwise.model.FinancialGoal;
 import com.budgetwise.model.Transaction;
@@ -12,7 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * AI-assisted decision support service generating personalized savings recommendations.
+ * AI-assisted decision support service generating personalized savings recommendations
+ * and holistic financial health evaluations.
  */
 public class SavingsAdvisor {
 
@@ -65,5 +67,49 @@ public class SavingsAdvisor {
         }
 
         return advice;
+    }
+
+    /**
+     * Calculates an overall Financial Health Score (0 - 100) based on budget discipline.
+     */
+    public int calculateFinancialHealthScore(List<Budget> budgets, List<Transaction> transactions, YearMonth month) {
+        int score = 100;
+        if (budgets == null || budgets.isEmpty()) return score;
+
+        int overBudgetCount = 0;
+        int warningCount = 0;
+
+        for (Budget b : budgets) {
+            BigDecimal spent = BigDecimal.ZERO;
+            if (transactions != null) {
+                for (Transaction tx : transactions) {
+                    if (tx.getType() == Transaction.Type.EXPENSE &&
+                        tx.getCategory() == b.getCategory() &&
+                        YearMonth.from(tx.getDate()).equals(month)) {
+                        spent = spent.add(tx.getAmount());
+                    }
+                }
+            }
+            double usage = b.calculateUsagePercentage(spent);
+            if (usage >= 100.0) {
+                overBudgetCount++;
+            } else if (usage >= 80.0) {
+                warningCount++;
+            }
+        }
+
+        score -= (overBudgetCount * 25);
+        score -= (warningCount * 10);
+        return Math.max(0, Math.min(100, score));
+    }
+
+    /**
+     * Returns a human-readable rating badge based on score.
+     */
+    public String getHealthRating(int score) {
+        if (score >= 90) return "EXCELLENT DISCIPLINE";
+        if (score >= 75) return "GOOD - MINOR BUDGET PRESSURE";
+        if (score >= 50) return "MODERATE - BUDGET ATTENTION NEEDED";
+        return "CRITICAL - MULTIPLE BUDGETS EXCEEDED";
     }
 }

@@ -1,5 +1,6 @@
 package com.budgetwise.model;
 
+import com.budgetwise.exception.BudgetWiseException;
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -28,7 +29,8 @@ public class CreditAccount extends Account {
     @Override
     public void withdraw(BigDecimal amount) {
         if (!canWithdraw(amount)) {
-            throw new IllegalStateException("Credit limit exceeded: withdrawal of $" + amount + " exceeds limit of $" + creditLimit);
+            throw new BudgetWiseException(BudgetWiseException.ErrorCode.CREDIT_LIMIT_EXCEEDED,
+                    "Credit limit exceeded: withdrawal of $" + amount + " exceeds limit of $" + creditLimit);
         }
         this.balance = this.balance.subtract(amount);
     }

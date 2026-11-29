@@ -1,4 +1,5 @@
 import os
+import shutil
 import xml.etree.ElementTree as ET
 import matplotlib
 matplotlib.use('Agg')
@@ -12,6 +13,7 @@ COLOR_GREEN  = "#27AE60"  # Strategy Pattern
 COLOR_ORANGE = "#D35400"  # Rule Engine (Anomaly Rules)
 COLOR_TEAL   = "#16A085"  # Category & AI Savings Advisor
 COLOR_GRAY   = "#546E7A"  # Storage & Utilities
+COLOR_RED    = "#C0392B"  # Domain Exceptions
 COLOR_WHITE  = "#FFFFFF"
 COLOR_TEXT   = "#2C3E50"
 
@@ -22,15 +24,15 @@ def generate_clean_student_uml(base_dir):
     puml_path = os.path.join(base_dir, "budgetwise.puml")
 
     # =========================================================================
-    # 1. DRAW.IO XML GENERATION (14 CLEAN STUDENT CLASSES)
+    # 1. DRAW.IO XML GENERATION (15 CLEAN STUDENT CLASSES WITH DOMAIN EXCEPTION)
     # =========================================================================
     classes = [
-        # --- COLUMN 1: ACCOUNTS & STORAGE (Member 1) ---
+        # --- COLUMN 1: ACCOUNTS & STORAGE & EXCEPTIONS (Member 1 & 4) ---
         {
             "id": "acc", "title": "Account (Abstract)",
-            "x": 50, "y": 50, "w": 380, "h": 180, "color": COLOR_PURPLE,
+            "x": 50, "y": 40, "w": 380, "h": 200, "color": COLOR_PURPLE,
             "fields": "+ String id&#xa;+ String name&#xa;# BigDecimal balance", "f_h": 60,
-            "methods": "+ deposit(amount : BigDecimal) : void&#xa;+ {abstract} canWithdraw(amt) : boolean&#xa;+ {abstract} withdraw(amt) : void&#xa;+ {abstract} getAccountType() : String", "m_h": 90
+            "methods": "+ deposit(amount : BigDecimal) : void&#xa;+ transferTo(target : Account, amt : BigDecimal, desc : String) : boolean&#xa;+ {abstract} canWithdraw(amt) : boolean&#xa;+ {abstract} withdraw(amt) : void&#xa;+ {abstract} getAccountType() : String", "m_h": 110
         },
         {
             "id": "chk", "title": "CheckingAccount",
@@ -46,27 +48,33 @@ def generate_clean_student_uml(base_dir):
         },
         {
             "id": "csv", "title": "CsvStorage (Utility)",
-            "x": 50, "y": 520, "w": 380, "h": 130, "color": COLOR_GRAY,
+            "x": 50, "y": 470, "w": 380, "h": 110, "color": COLOR_GRAY,
             "fields": "/* reads &amp; writes CSV data */", "f_h": 34,
-            "methods": "+ {static} loadTransactions(file) : List&lt;Transaction&gt;&#xa;+ {static} saveTransactions(file, list) : void", "m_h": 64
+            "methods": "+ {static} loadTransactions(file) : List&lt;Transaction&gt;&#xa;+ {static} saveTransactions(file, list) : void", "m_h": 50
+        },
+        {
+            "id": "exc", "title": "BudgetWiseException",
+            "x": 50, "y": 610, "w": 380, "h": 130, "color": COLOR_RED,
+            "fields": "+ enum ErrorCode { INSUFFICIENT_FUNDS,&#xa;  CREDIT_LIMIT_EXCEEDED, INVALID_AMOUNT, ... }", "f_h": 46,
+            "methods": "+ getErrorCode() : ErrorCode&#xa;/* extends IllegalStateException */", "m_h": 54
         },
 
         # --- COLUMN 2: DATA & BUDGET MODEL (Member 1 & 2) ---
         {
             "id": "cat", "title": "Category (Enum)",
-            "x": 480, "y": 50, "w": 340, "h": 140, "color": COLOR_TEAL,
+            "x": 480, "y": 40, "w": 340, "h": 140, "color": COLOR_TEAL,
             "fields": "FOOD, HOUSING, TRANSPORTATION&#xa;ENTERTAINMENT, HEALTHCARE&#xa;UTILITIES, OTHER", "f_h": 68,
             "methods": "/* standard enum literals */", "m_h": 40
         },
         {
-            "id": "tx", "title": "Transaction (Immutable)",
-            "x": 480, "y": 250, "w": 340, "h": 220, "color": COLOR_BLUE,
+            "id": "tx", "title": "Transaction (Comparable)",
+            "x": 480, "y": 230, "w": 340, "h": 260, "color": COLOR_BLUE,
             "fields": "- String id, accountId&#xa;- LocalDate date&#xa;- String description&#xa;- BigDecimal amount [scale 2]&#xa;- Type type (INCOME / EXPENSE)&#xa;- Category category", "f_h": 110,
-            "methods": "+ getId() : String&#xa;+ getAmount() : BigDecimal&#xa;+ getType() : Type&#xa;+ getCategory() : Category", "m_h": 78
+            "methods": "+ compareTo(other) : int [newest first]&#xa;+ {static} BY_AMOUNT_DESC : Comparator&#xa;+ {static} BY_CATEGORY : Comparator&#xa;+ getId(), getAmount(), getType(), getCategory()", "m_h": 116
         },
         {
             "id": "bdg", "title": "Budget (Entity)",
-            "x": 480, "y": 520, "w": 340, "h": 160, "color": COLOR_BLUE,
+            "x": 480, "y": 530, "w": 340, "h": 160, "color": COLOR_BLUE,
             "fields": "- Category category&#xa;- YearMonth month&#xa;- BigDecimal limit [scale 2]", "f_h": 60,
             "methods": "+ calculateUsagePercentage(spent) : double&#xa;+ getCategory() : Category&#xa;+ getLimit() : BigDecimal", "m_h": 68
         },
@@ -74,33 +82,33 @@ def generate_clean_student_uml(base_dir):
         # --- COLUMN 3: SERVICES & CONTROLLERS (Member 2 & 3 & 4) ---
         {
             "id": "ana", "title": "SpendingAnalyzer (Controller)",
-            "x": 880, "y": 250, "w": 360, "h": 190, "color": COLOR_BLUE,
+            "x": 880, "y": 230, "w": 360, "h": 190, "color": COLOR_BLUE,
             "fields": "- SpendingStrategy strategy&#xa;- List&lt;SpendingRule&gt; rules", "f_h": 46,
             "methods": "+ setStrategy(s : SpendingStrategy) : void&#xa;+ addRule(rule : SpendingRule) : void&#xa;+ calculateSpending(m, cat, txList) : BigDecimal&#xa;+ runAnalysis(m, txList, budgets) : List&lt;Alert&gt;", "m_h": 112
         },
         {
             "id": "adv", "title": "SavingsAdvisor (AI Decision Engine)",
-            "x": 880, "y": 520, "w": 360, "h": 150, "color": COLOR_TEAL,
-            "fields": "/* analyzes discretionary spending */", "f_h": 34,
-            "methods": "+ generateAdvice(goal, month, txList) : List&lt;String&gt;&#xa;/* pace: (target-saved)/monthsRemaining */&#xa;/* suggests 25% cut on top category */", "m_h": 84
+            "x": 880, "y": 510, "w": 360, "h": 170, "color": COLOR_TEAL,
+            "fields": "/* analyzes discretionary spending &amp; health */", "f_h": 34,
+            "methods": "+ generateAdvice(goal, month, txList) : List&lt;String&gt;&#xa;+ calculateFinancialHealthScore(budgets, txs, m) : int&#xa;+ getHealthRating(score) : String", "m_h": 104
         },
 
         # --- COLUMN 4: STRATEGY & RULES & GOALS (Member 2 & 3) ---
         {
             "id": "str", "title": "SpendingStrategy (Interface)",
-            "x": 1300, "y": 50, "w": 360, "h": 140, "color": COLOR_GREEN,
+            "x": 1300, "y": 40, "w": 360, "h": 140, "color": COLOR_GREEN,
             "fields": "/* Strategy Design Pattern */", "f_h": 34,
             "methods": "+ calculateSpending(month, cat, txList) : BigDecimal&#xa;+ MonthlyTotalStrategy : calendar month&#xa;+ RollingAverageStrategy : 3-mo baseline", "m_h": 74
         },
         {
             "id": "rul", "title": "SpendingRule (Interface)",
-            "x": 1300, "y": 250, "w": 360, "h": 160, "color": COLOR_ORANGE,
+            "x": 1300, "y": 230, "w": 360, "h": 160, "color": COLOR_ORANGE,
             "fields": "/* Anomaly Detection Rule Engine */", "f_h": 34,
             "methods": "+ evaluate(tx, allTxs, budget) : Alert&#xa;+ BudgetThresholdRule : &gt;= 80% / 100%&#xa;+ LargePurchaseRule : &gt; $150.00", "m_h": 94
         },
         {
             "id": "gol", "title": "FinancialGoal",
-            "x": 1300, "y": 520, "w": 360, "h": 170, "color": COLOR_PURPLE,
+            "x": 1300, "y": 510, "w": 360, "h": 170, "color": COLOR_PURPLE,
             "fields": "- String name&#xa;- BigDecimal targetAmount&#xa;- BigDecimal savedAmount&#xa;- YearMonth targetMonth", "f_h": 76,
             "methods": "+ addSavings(amount) : void&#xa;+ getRemainingAmount() : BigDecimal&#xa;+ calculateMonthlySavingsPace(currentMonth) : BigDecimal&#xa;+ getProgressPercentage() : double", "m_h": 62
         }
@@ -113,6 +121,9 @@ def generate_clean_student_uml(base_dir):
         # Credit -> Account: straight UP
         {"id": "e_crd_acc", "val": "extends", "src": "crd", "tgt": "acc", "color": COLOR_PURPLE,
          "exit": "exitX=0.5;exitY=0;exitDx=0;exitDy=0;", "entry": "entryX=0.75;entryY=1;entryDx=0;entryDy=0;", "pts": []},
+        # Account -> Exception: straight DOWN
+        {"id": "e_acc_exc", "val": "throws", "src": "chk", "tgt": "exc", "color": COLOR_RED,
+         "exit": "exitX=0.5;exitY=1;exitDx=0;exitDy=0;", "entry": "entryX=0.25;entryY=0;entryDx=0;entryDy=0;", "pts": []},
         # Transaction -> Category: straight UP
         {"id": "e_tx_cat", "val": "classified by", "src": "tx", "tgt": "cat", "color": COLOR_TEAL,
          "exit": "exitX=0.5;exitY=0;exitDx=0;exitDy=0;", "entry": "entryX=0.5;entryY=1;entryDx=0;entryDy=0;", "pts": []},
@@ -125,7 +136,7 @@ def generate_clean_student_uml(base_dir):
         # SpendingAnalyzer -> SpendingStrategy: straight RIGHT-UP
         {"id": "e_ana_str", "val": "uses strategy", "src": "ana", "tgt": "str", "color": COLOR_GREEN,
          "exit": "exitX=1;exitY=0.2;exitDx=0;exitDy=0;", "entry": "entryX=0;entryY=0.5;entryDx=0;entryDy=0;",
-         "pts": [(1270, 288), (1270, 120)]},
+         "pts": [(1270, 268), (1270, 110)]},
         # SpendingAnalyzer -> SpendingRule: straight RIGHT
         {"id": "e_ana_rul", "val": "evaluates rules", "src": "ana", "tgt": "rul", "color": COLOR_ORANGE,
          "exit": "exitX=1;exitY=0.6;exitDx=0;exitDy=0;", "entry": "entryX=0;entryY=0.5;entryDx=0;entryDy=0;", "pts": []},
@@ -138,7 +149,7 @@ def generate_clean_student_uml(base_dir):
     ]
 
     xml = ['<?xml version="1.0" encoding="UTF-8"?>',
-           '<mxfile host="app.diagrams.net" modified="2026-11-21T12:00:00.000Z" agent="BudgetWise" version="24.0.0" type="device">',
+           '<mxfile host="app.diagrams.net" modified="2026-11-29T13:00:00.000Z" agent="BudgetWise" version="24.0.0" type="device">',
            '  <diagram id="budgetwise-student-diagram" name="BudgetWise Clean UML Class Diagram">',
            '    <mxGraphModel dx="1750" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1750" pageHeight="1100" background="#FFFFFF">',
            '      <root>',
@@ -201,9 +212,9 @@ def generate_clean_student_uml(base_dir):
     ax.set_facecolor('#FFFFFF')
 
     # Title & Subtitle Banner
-    ax.text(8, 134, "BudgetWise — Clean UML Class Diagram (Student Architecture Specification)",
+    ax.text(8, 135, "BudgetWise — Clean UML Class Diagram (Full Student Architecture)",
             fontsize=16, fontweight='bold', color="#2C3E50", ha='left')
-    ax.text(8, 131, "UVT Object-Oriented Programming 2026 | Project 4 | 14 Core Classes | Zero Crossings & Full Text Visibility",
+    ax.text(8, 131.5, "UVT Object-Oriented Programming 2026 | Project 4 | Complete OOP Invariants, Strategy Pattern & Rule Engine",
             fontsize=10, color="#7F8C8D", ha='left')
 
     def draw_box(x, y, w, h, title, fields, methods, color):
@@ -212,49 +223,48 @@ def generate_clean_student_uml(base_dir):
         hh = 4.2
         header = patches.Rectangle((x, y + h - hh), w, hh, fc=color, ec=color, lw=1.8, zorder=3)
         ax.add_patch(header)
-        ax.text(x + w / 2, y + h - (hh / 2), title, fontsize=9.2, fontweight='bold',
+        ax.text(x + w / 2, y + h - (hh / 2), title, fontsize=9.0, fontweight='bold',
                 color=COLOR_WHITE, ha='center', va='center', zorder=4)
 
         cur_y = y + h - hh - 1.4
         if fields:
             for f in fields:
-                ax.text(x + 1.2, cur_y, f, fontsize=7.2, color=COLOR_TEXT, fontfamily='monospace', va='top', zorder=4)
-                cur_y -= 1.65
+                ax.text(x + 1.2, cur_y, f, fontsize=7.1, color=COLOR_TEXT, fontfamily='monospace', va='top', zorder=4)
+                cur_y -= 1.60
             cur_y -= 0.3
             ax.plot([x, x + w], [cur_y, cur_y], color=color, lw=1.1, zorder=4)
             cur_y -= 1.3
 
         if methods:
             for m in methods:
-                ax.text(x + 1.2, cur_y, m, fontsize=7.2, color=COLOR_TEXT, fontfamily='monospace', va='top', zorder=4)
-                cur_y -= 1.65
+                ax.text(x + 1.2, cur_y, m, fontsize=7.1, color=COLOR_TEXT, fontfamily='monospace', va='top', zorder=4)
+                cur_y -= 1.60
 
-    # Coordinates mapping:
-    # Col 1: x = 8..56 (w=48), Checking w=23, Credit w=23
-    # Col 2: x = 66..112 (w=46)
-    # Col 3: x = 122..172 (w=50)
-    # Col 4: x = 182..232 (w=50)
-
-    # --- Col 1: Accounts & Storage ---
-    draw_box(8, 96, 48, 28, "Account (Abstract)",
+    # --- Col 1: Accounts, Storage & Exceptions ---
+    draw_box(8, 92, 48, 36, "Account (Abstract)",
              ["+ String id, name", "# BigDecimal balance"],
-             ["+ deposit(amount) : void", "+ {abstract} canWithdraw(amt) : bool", "+ {abstract} withdraw(amt) : void", "+ {abstract} getAccountType() : String"],
+             ["+ deposit(amount) : void", "+ transferTo(target, amt, desc) : bool", "+ {abstract} canWithdraw(amt) : bool", "+ {abstract} withdraw(amt) : void", "+ {abstract} getAccountType() : String"],
              COLOR_PURPLE)
 
-    draw_box(8, 64, 23, 24, "CheckingAccount",
+    draw_box(8, 62, 23, 24, "CheckingAccount",
              ["/* zero-overdraft */"],
              ["+ canWithdraw() : bool", "+ withdraw(amt) : void", "+ getAccountType() : String"],
              COLOR_PURPLE)
 
-    draw_box(33, 64, 23, 24, "CreditAccount",
+    draw_box(33, 62, 23, 24, "CreditAccount",
              ["- BigDecimal creditLimit"],
              ["+ canWithdraw() : bool", "+ withdraw(amt) : void", "+ getCreditLimit() : BD", "+ getAccountType() : String"],
              COLOR_PURPLE)
 
-    draw_box(8, 28, 48, 24, "CsvStorage (Utility)",
+    draw_box(8, 36, 48, 20, "CsvStorage (Utility)",
              ["/* reads &amp; writes CSV */"],
              ["+ {static} loadTransactions(file) : List", "+ {static} saveTransactions(file, list) : void"],
              COLOR_GRAY)
+
+    draw_box(8, 12, 48, 20, "BudgetWiseException",
+             ["+ enum ErrorCode { INSUFFICIENT_FUNDS... }"],
+             ["+ getErrorCode() : ErrorCode", "/* extends IllegalStateException */"],
+             COLOR_RED)
 
     # --- Col 2: Data Model ---
     draw_box(66, 98, 46, 26, "Category (Enum)",
@@ -262,12 +272,12 @@ def generate_clean_student_uml(base_dir):
              ["/* standard enum literals */"],
              COLOR_TEAL)
 
-    draw_box(66, 56, 46, 34, "Transaction (Immutable)",
+    draw_box(66, 54, 46, 38, "Transaction (Comparable)",
              ["- String id, accountId", "- LocalDate date, description", "- BigDecimal amount [scale 2]", "- Type type (INCOME/EXPENSE)", "- Category category"],
-             ["+ getId() : String", "+ getAmount() : BigDecimal", "+ getType() : Type", "+ getCategory() : Category"],
+             ["+ compareTo(other) : int [newest]", "+ {static} BY_AMOUNT_DESC : Comparator", "+ {static} BY_CATEGORY : Comparator", "+ getId(), getAmount(), getType()..."],
              COLOR_BLUE)
 
-    draw_box(66, 22, 46, 26, "Budget (Entity)",
+    draw_box(66, 20, 46, 26, "Budget (Entity)",
              ["- Category category", "- YearMonth month", "- BigDecimal limit [scale 2]"],
              ["+ calculateUsagePercentage(spent) : double", "+ getCategory() : Category", "+ getLimit() : BigDecimal"],
              COLOR_BLUE)
@@ -278,9 +288,9 @@ def generate_clean_student_uml(base_dir):
              ["+ setStrategy(s : SpendingStrategy) : void", "+ addRule(rule : SpendingRule) : void", "+ calculateSpending(m, cat, txs) : BD", "+ runAnalysis(m, txs, budgets) : List"],
              COLOR_BLUE)
 
-    draw_box(122, 22, 50, 26, "SavingsAdvisor (AI Decision Support)",
-             ["/* analyzes discretionary spending */"],
-             ["+ generateAdvice(goal, month, txs) : List", "/* required pace: (target-saved)/months */", "/* suggests 25% cut on top category */"],
+    draw_box(122, 18, 50, 32, "SavingsAdvisor (AI Decision Support)",
+             ["/* analyzes discretionary spending & health */"],
+             ["+ generateAdvice(goal, month, txs) : List", "+ calculateFinancialHealthScore() : int", "+ getHealthRating(score) : String"],
              COLOR_TEAL)
 
     # --- Col 4: Strategy, Rules & Goals ---
@@ -309,12 +319,14 @@ def generate_clean_student_uml(base_dir):
                     bbox=dict(boxstyle="square,pad=0.2", fc="#FFFFFF", ec="none"))
 
     # Col 1: Checking & Credit straight UP into Account
-    draw_arrow((19, 88), (19, 96), COLOR_PURPLE, "extends", (19, 92))
-    draw_arrow((44, 88), (44, 96), COLOR_PURPLE, "extends", (44, 92))
+    draw_arrow((19, 86), (19, 92), COLOR_PURPLE, "extends", (19, 89))
+    draw_arrow((44, 86), (44, 92), COLOR_PURPLE, "extends", (44, 89))
+    # Col 1: Checking DOWN to Exception
+    draw_arrow((19, 62), (19, 32), COLOR_RED, "throws", (19, 47))
 
     # Col 2: Transaction UP to Category, Budget UP to Transaction
-    draw_arrow((89, 90), (89, 98), COLOR_TEAL, "classified by", (89, 94))
-    draw_arrow((89, 48), (89, 56), COLOR_BLUE, "targets", (89, 52))
+    draw_arrow((89, 92), (89, 98), COLOR_TEAL, "classified by", (89, 95))
+    draw_arrow((89, 46), (89, 54), COLOR_BLUE, "targets", (89, 50))
 
     # Col 3 to Col 2: SpendingAnalyzer straight LEFT to Transaction
     draw_arrow((122, 72), (112, 72), COLOR_BLUE, "queries", (117, 74.5))
@@ -327,10 +339,10 @@ def generate_clean_student_uml(base_dir):
     draw_arrow((172, 72), (182, 72), COLOR_ORANGE, "applies rules", (177, 74.5))
 
     # Col 3: SpendingAnalyzer straight DOWN to SavingsAdvisor
-    draw_arrow((147, 60), (147, 48), COLOR_TEAL, "triggers advice", (147, 54))
+    draw_arrow((147, 60), (147, 50), COLOR_TEAL, "triggers advice", (147, 55))
 
     # Col 3 to Col 4 (Bottom): SavingsAdvisor straight RIGHT to FinancialGoal
-    draw_arrow((172, 35), (182, 35), COLOR_PURPLE, "evaluates goal", (177, 37.5))
+    draw_arrow((172, 34), (182, 34), COLOR_PURPLE, "evaluates goal", (177, 36.5))
 
     plt.tight_layout()
     plt.savefig(png_path, format='png', dpi=220, bbox_inches='tight', facecolor='#FFFFFF')
@@ -348,12 +360,27 @@ def generate_clean_student_uml(base_dir):
         "skinparam roundcorner 8",
         "skinparam linetype ortho",
         "",
+        "package \"com.budgetwise.exception\" {",
+        "    class BudgetWiseException extends java.lang.IllegalStateException {",
+        "        - ErrorCode errorCode",
+        "        + getErrorCode() : ErrorCode",
+        "    }",
+        "    enum ErrorCode {",
+        "        INSUFFICIENT_FUNDS",
+        "        CREDIT_LIMIT_EXCEEDED",
+        "        INVALID_AMOUNT",
+        "        TRANSFER_FAILED",
+        "        BUDGET_EXCEEDED",
+        "    }",
+        "}",
+        "",
         "package \"com.budgetwise.model\" {",
         "    abstract class Account {",
         "        - String id",
         "        - String name",
         "        # BigDecimal balance",
         "        + deposit(BigDecimal amount) : void",
+        "        + transferTo(Account target, BigDecimal amount, String desc) : boolean",
         "        + {abstract} canWithdraw(BigDecimal amount) : boolean",
         "        + {abstract} withdraw(BigDecimal amount) : void",
         "        + {abstract} getAccountType() : String",
@@ -379,7 +406,7 @@ def generate_clean_student_uml(base_dir):
         "        UTILITIES",
         "        OTHER",
         "    }",
-        "    class Transaction {",
+        "    class Transaction implements java.lang.Comparable {",
         "        - String id",
         "        - String accountId",
         "        - LocalDate date",
@@ -387,6 +414,9 @@ def generate_clean_student_uml(base_dir):
         "        - BigDecimal amount",
         "        - Type type",
         "        - Category category",
+        "        + {static} BY_AMOUNT_DESC : Comparator<Transaction>",
+        "        + {static} BY_CATEGORY : Comparator<Transaction>",
+        "        + compareTo(Transaction other) : int",
         "    }",
         "    class Budget {",
         "        - Category category",
@@ -437,6 +467,8 @@ def generate_clean_student_uml(base_dir):
         "    }",
         "    class SavingsAdvisor {",
         "        + generateAdvice(goal, month, transactions) : List<String>",
+        "        + calculateFinancialHealthScore(budgets, txs, month) : int",
+        "        + getHealthRating(score) : String",
         "    }",
         "}",
         "",
@@ -447,6 +479,8 @@ def generate_clean_student_uml(base_dir):
         "    }",
         "}",
         "",
+        "CheckingAccount ..> BudgetWiseException : throws",
+        "CreditAccount ..> BudgetWiseException : throws",
         "Transaction --> Category : classified by",
         "Budget --> Category : targets",
         "SpendingAnalyzer --> Transaction : queries",
@@ -460,6 +494,16 @@ def generate_clean_student_uml(base_dir):
     with open(puml_path, "w", encoding="utf-8") as f:
         f.write("\n".join(puml))
     print(f"Generated Clean Student PlantUML: {puml_path}")
+
+    # Copy files to team_deliverables/03_uml_class_diagrams
+    target_dir = os.path.join(os.path.dirname(base_dir), "team_deliverables", "03_uml_class_diagrams")
+    if os.path.exists(target_dir):
+        for fname in ["BudgetWise_UML_Diagram.drawio", "BudgetWise_UML_Exact_Style.png", "BudgetWise_UML_Exact_Style.svg", "budgetwise.puml"]:
+            src = os.path.join(base_dir, fname)
+            dst = os.path.join(target_dir, fname)
+            if os.path.exists(src):
+                shutil.copy2(src, dst)
+        print(f"Synced UML assets to team_deliverables: {target_dir}")
 
 if __name__ == '__main__':
     base_dir = r"C:\Users\dhaou\OneDrive\Desktop\OOP project\documentation"

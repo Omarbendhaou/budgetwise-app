@@ -1,10 +1,12 @@
 package com.budgetwise.model;
 
+import com.budgetwise.exception.BudgetWiseException;
 import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
  * Abstract base class representing a bank account with fundamental financial invariants.
+ * Provides polymorphic withdrawal mechanics and inter-account fund transfers.
  */
 public abstract class Account {
     private final String id;
@@ -23,7 +25,8 @@ public abstract class Account {
 
     public void deposit(BigDecimal amount) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Deposit amount must be strictly positive");
+            throw new BudgetWiseException(BudgetWiseException.ErrorCode.INVALID_AMOUNT,
+                    "Deposit amount must be strictly positive");
         }
         this.balance = this.balance.add(amount);
     }
@@ -37,6 +40,33 @@ public abstract class Account {
      * Polymorphic withdrawal execution.
      */
     public abstract void withdraw(BigDecimal amount);
+
+    /**
+     * Executes an atomic transfer from this account to a destination account.
+     * Demonstrates inter-object messaging, polymorphism, and invariant enforcement.
+     */
+    public boolean transferTo(Account targetAccount, BigDecimal amount, String description) {
+        if (targetAccount == null) {
+            throw new BudgetWiseException(BudgetWiseException.ErrorCode.TRANSFER_FAILED,
+                    "Target account cannot be null");
+        }
+        if (targetAccount == this) {
+            throw new BudgetWiseException(BudgetWiseException.ErrorCode.TRANSFER_FAILED,
+                    "Cannot transfer funds to the same account");
+        }
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BudgetWiseException(BudgetWiseException.ErrorCode.INVALID_AMOUNT,
+                    "Transfer amount must be strictly positive");
+        }
+        if (!canWithdraw(amount)) {
+            return false;
+        }
+
+        // Atomic transfer: debit source, credit target
+        this.withdraw(amount);
+        targetAccount.deposit(amount);
+        return true;
+    }
 
     /**
      * Account classification label.

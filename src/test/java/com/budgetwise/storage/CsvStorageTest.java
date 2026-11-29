@@ -3,7 +3,6 @@ package com.budgetwise.storage;
 import com.budgetwise.model.Category;
 import com.budgetwise.model.Transaction;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -15,8 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class CsvStorageTest {
 
     @Test
-    public void testSaveAndLoadTransactionsRoundTrip(@TempDir File tempDir) throws IOException {
-        File csvFile = new File(tempDir, "test_tx.csv");
+    public void testSaveAndLoadTransactionsRoundTrip() throws IOException {
+        File csvFile = File.createTempFile("test_tx", ".csv");
+        csvFile.deleteOnExit();
 
         List<Transaction> original = new ArrayList<>();
         original.add(new Transaction("T1", "A100", LocalDate.of(2026, 11, 1), "Salary", new BigDecimal("3000.00"), Transaction.Type.INCOME, Category.OTHER));

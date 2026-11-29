@@ -3,12 +3,27 @@ skinparam classAttributeIconSize false
 skinparam roundcorner 8
 skinparam linetype ortho
 
+package "com.budgetwise.exception" {
+    class BudgetWiseException extends java.lang.IllegalStateException {
+        - ErrorCode errorCode
+        + getErrorCode() : ErrorCode
+    }
+    enum ErrorCode {
+        INSUFFICIENT_FUNDS
+        CREDIT_LIMIT_EXCEEDED
+        INVALID_AMOUNT
+        TRANSFER_FAILED
+        BUDGET_EXCEEDED
+    }
+}
+
 package "com.budgetwise.model" {
     abstract class Account {
         - String id
         - String name
         # BigDecimal balance
         + deposit(BigDecimal amount) : void
+        + transferTo(Account target, BigDecimal amount, String desc) : boolean
         + {abstract} canWithdraw(BigDecimal amount) : boolean
         + {abstract} withdraw(BigDecimal amount) : void
         + {abstract} getAccountType() : String
@@ -34,7 +49,7 @@ package "com.budgetwise.model" {
         UTILITIES
         OTHER
     }
-    class Transaction {
+    class Transaction implements java.lang.Comparable {
         - String id
         - String accountId
         - LocalDate date
@@ -42,6 +57,9 @@ package "com.budgetwise.model" {
         - BigDecimal amount
         - Type type
         - Category category
+        + {static} BY_AMOUNT_DESC : Comparator<Transaction>
+        + {static} BY_CATEGORY : Comparator<Transaction>
+        + compareTo(Transaction other) : int
     }
     class Budget {
         - Category category
@@ -92,6 +110,8 @@ package "com.budgetwise.service" {
     }
     class SavingsAdvisor {
         + generateAdvice(goal, month, transactions) : List<String>
+        + calculateFinancialHealthScore(budgets, txs, month) : int
+        + getHealthRating(score) : String
     }
 }
 
@@ -102,6 +122,8 @@ package "com.budgetwise.storage" {
     }
 }
 
+CheckingAccount ..> BudgetWiseException : throws
+CreditAccount ..> BudgetWiseException : throws
 Transaction --> Category : classified by
 Budget --> Category : targets
 SpendingAnalyzer --> Transaction : queries

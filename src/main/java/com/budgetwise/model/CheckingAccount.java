@@ -1,5 +1,6 @@
 package com.budgetwise.model;
 
+import com.budgetwise.exception.BudgetWiseException;
 import java.math.BigDecimal;
 
 /**
@@ -19,7 +20,8 @@ public class CheckingAccount extends Account {
     @Override
     public void withdraw(BigDecimal amount) {
         if (!canWithdraw(amount)) {
-            throw new IllegalStateException("CheckingAccount overdraft blocked: balance $" + balance + " cannot cover withdrawal of $" + amount);
+            throw new BudgetWiseException(BudgetWiseException.ErrorCode.INSUFFICIENT_FUNDS,
+                    "CheckingAccount overdraft blocked: balance $" + balance + " cannot cover withdrawal of $" + amount);
         }
         this.balance = this.balance.subtract(amount);
     }

@@ -1,5 +1,6 @@
 package com.budgetwise.service;
 
+import com.budgetwise.model.Budget;
 import com.budgetwise.model.Category;
 import com.budgetwise.model.FinancialGoal;
 import com.budgetwise.model.Transaction;
@@ -29,5 +30,24 @@ public class SavingsAdvisorTest {
         assertFalse(advice.isEmpty());
         // Should contain advice suggesting food reduction
         assertTrue(advice.stream().anyMatch(msg -> msg.contains("AI Suggestion") && msg.contains("FOOD")));
+    }
+
+    @Test
+    public void testFinancialHealthScoreCalculation() {
+        YearMonth month = YearMonth.of(2026, 11);
+        List<Budget> budgets = new ArrayList<>();
+        budgets.add(new Budget(Category.FOOD, month, new BigDecimal("200.00")));
+        budgets.add(new Budget(Category.TRANSPORTATION, month, new BigDecimal("100.00")));
+
+        List<Transaction> txs = new ArrayList<>();
+        // Food: $250 -> 125% (over budget -> -25)
+        txs.add(new Transaction("T1", "A1", LocalDate.of(2026, 11, 2), "Food", new BigDecimal("250.00"), Transaction.Type.EXPENSE, Category.FOOD));
+        // Transport: $20 -> 20% (normal -> no penalty)
+        txs.add(new Transaction("T2", "A1", LocalDate.of(2026, 11, 3), "Bus", new BigDecimal("20.00"), Transaction.Type.EXPENSE, Category.TRANSPORTATION));
+
+        SavingsAdvisor advisor = new SavingsAdvisor();
+        int score = advisor.calculateFinancialHealthScore(budgets, txs, month);
+        assertEquals(75, score);
+        assertEquals("GOOD - MINOR BUDGET PRESSURE", advisor.getHealthRating(score));
     }
 }

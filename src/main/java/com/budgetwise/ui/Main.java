@@ -1,5 +1,6 @@
 package com.budgetwise.ui;
 
+import com.budgetwise.exception.BudgetWiseException;
 import com.budgetwise.model.*;
 import com.budgetwise.service.SavingsAdvisor;
 import com.budgetwise.service.SpendingAnalyzer;
@@ -8,9 +9,11 @@ import com.budgetwise.strategy.MonthlyTotalStrategy;
 import com.budgetwise.strategy.RollingAverageStrategy;
 import java.io.File;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
@@ -69,9 +72,9 @@ public class Main {
         boolean running = true;
         while (running) {
             System.out.println("\n--- MAIN MENU ---");
-            System.out.println("1. View Accounts & Available Balances");
-            System.out.println("2. View Transactions & Add New Transaction");
-            System.out.println("3. View Category Budgets & Spending Status");
+            System.out.println("1. View Accounts & Transfer Funds");
+            System.out.println("2. View Transactions (Sort by Date / Amount)");
+            System.out.println("3. View Category Budgets (With Progress Bars & Health Score)");
             System.out.println("4. Run Spending Anomaly & Alert Watchdog");
             System.out.println("5. View Financial Goals & AI Savings Recommendations");
             System.out.println("6. Run Automated 3-Scenario Defense Demo");
@@ -82,34 +85,44 @@ public class Main {
             switch (choice) {
                 case "1":
                     System.out.println("\n[ACCOUNTS]");
-                    for (Account acc : accounts) {
-                        System.out.println("  " + acc);
+                    for (int i = 0; i < accounts.size(); i++) {
+                        System.out.printf("  [%d] %s%n", (i + 1), accounts.get(i));
+                    }
+                    System.out.print("\nPerform inter-account transfer? (y/n): ");
+                    if ("y".equalsIgnoreCase(scanner.nextLine().trim())) {
+                        try {
+                            System.out.print("Transfer amount ($): ");
+                            BigDecimal amt = new BigDecimal(scanner.nextLine().trim());
+                            Account source = accounts.get(0);
+                            Account target = accounts.get(1);
+                            boolean ok = source.transferTo(target, amt, "Card Payment Transfer");
+                            if (ok) {
+                                System.out.printf("Transfer successful! New balances:%n  %s%n  %s%n", source, target);
+                            } else {
+                                System.out.println("Transfer rejected: Insufficient funds in source account.");
+                            }
+                        } catch (BudgetWiseException e) {
+                            System.out.println("Transfer error: " + e.getMessage());
+                        } catch (Exception e) {
+                            System.out.println("Invalid input: " + e.getMessage());
+                        }
                     }
                     break;
 
                 case "2":
                     System.out.println("\n[TRANSACTIONS]");
-                    for (Transaction tx : transactions) {
-                        System.out.println("  " + tx);
+                    System.out.println("Sort option: 1 = Date Newest (Comparable), 2 = Highest Amount (Comparator): ");
+                    String sortOpt = scanner.nextLine().trim();
+                    List<Transaction> displayList = new ArrayList<>(transactions);
+                    if ("2".equals(sortOpt)) {
+                        displayList.sort(Transaction.BY_AMOUNT_DESC);
+                        System.out.println("--- Sorted by Highest Amount First ---");
+                    } else {
+                        Collections.sort(displayList); // Uses Transaction.compareTo
+                        System.out.println("--- Sorted by Date Newest First ---");
                     }
-                    System.out.print("\nAdd transaction? (y/n): ");
-                    if ("y".equalsIgnoreCase(scanner.nextLine().trim())) {
-                        try {
-                            System.out.print("Description: ");
-                            String desc = scanner.nextLine().trim();
-                            System.out.print("Amount ($): ");
-                            BigDecimal amt = new BigDecimal(scanner.nextLine().trim());
-                            System.out.print("Category (FOOD, HOUSING, TRANSPORTATION, ENTERTAINMENT, OTHER): ");
-                            Category cat = Category.valueOf(scanner.nextLine().trim().toUpperCase());
-
-                            Transaction newTx = new Transaction("TX-" + (transactions.size() + 1), "CHK-101",
-                                    LocalDate.now(), desc, amt, Transaction.Type.EXPENSE, cat);
-                            transactions.add(newTx);
-                            CsvStorage.saveTransactions(CSV_FILE, transactions);
-                            System.out.println("Transaction added and saved to CSV!");
-                        } catch (Exception e) {
-                            System.out.println("Error adding transaction: " + e.getMessage());
-                        }
+                    for (Transaction tx : displayList) {
+                        System.out.println("  " + tx);
                     }
                     break;
 
@@ -119,9 +132,13 @@ public class Main {
                         BigDecimal spent = analyzer.calculateSpending(currentMonth, b.getCategory(), transactions);
                         double pct = b.calculateUsagePercentage(spent);
                         String badge = pct >= 100.0 ? "[CRITICAL EXCEEDED]" : (pct >= 80.0 ? "[WARNING]" : "[NORMAL]");
-                        System.out.printf("  %-16s: Spent $%7.2f / $%7.2f (%5.1f%%) %s%n",
-                                b.getCategory(), spent, b.getLimit(), pct, badge);
+                        String bar = renderProgressBar(spent, b.getLimit(), 10);
+                        System.out.printf("  %-15s %s Spent $%7.2f / $%7.2f (%5.1f%%) %s%n",
+                                b.getCategory(), bar, spent, b.getLimit(), pct, badge);
                     }
+                    int healthScore = advisor.calculateFinancialHealthScore(budgets, transactions, currentMonth);
+                    System.out.printf("%n  Financial Health Score: %d/100 [%s]%n",
+                            healthScore, advisor.getHealthRating(healthScore));
                     break;
 
                 case "4":
@@ -140,7 +157,7 @@ public class Main {
                     System.out.println("\n[AI SAVINGS ADVISOR]");
                     List<String> advice = advisor.generateAdvice(goal, currentMonth, transactions);
                     for (String tip : advice) {
-                        System.out.println("  &bull; " + tip.replace("&bull; ", ""));
+                        System.out.println("  • " + tip);
                     }
                     break;
 
@@ -157,6 +174,20 @@ public class Main {
                     System.out.println("Invalid selection. Please choose 1-7.");
             }
         }
+    }
+
+    /**
+     * Renders a clean graphical progress bar using universally compatible ASCII characters.
+     */
+    public static String renderProgressBar(BigDecimal spent, BigDecimal limit, int width) {
+        if (limit == null || limit.compareTo(BigDecimal.ZERO) <= 0) return "[----------]";
+        double ratio = spent.divide(limit, 4, RoundingMode.HALF_UP).doubleValue();
+        int filled = Math.min(width, (int) Math.round(ratio * width));
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < filled; i++) sb.append("=");
+        for (int i = filled; i < width; i++) sb.append("-");
+        sb.append("]");
+        return sb.toString();
     }
 
     /**
@@ -184,8 +215,8 @@ public class Main {
         SpendingAnalyzer analyzer = new SpendingAnalyzer(new MonthlyTotalStrategy());
         SavingsAdvisor advisor = new SavingsAdvisor();
 
-        // --- SCENARIO 1: NORMAL SAFE SPENDING ---
-        System.out.println("\n>>> SCENARIO 1: Safe Normal Spending & Account Invariants <<<");
+        // --- SCENARIO 1: NORMAL SAFE SPENDING & INTER-ACCOUNT TRANSFER ---
+        System.out.println("\n>>> SCENARIO 1: Safe Spending, Overdraft Invariant & Account Transfer <<<");
         System.out.printf("Checking balance: $%.2f | Deposit $500 -> ", chk.getBalance());
         chk.deposit(new BigDecimal("500.00"));
         System.out.printf("New balance: $%.2f%n", chk.getBalance());
@@ -193,13 +224,21 @@ public class Main {
         System.out.println("Testing Checking Account zero-overdraft invariant (attempt withdraw $2000):");
         try {
             chk.withdraw(new BigDecimal("2000.00"));
+        } catch (BudgetWiseException e) {
+            System.out.println("  [ENFORCED] " + e.getMessage() + " (Error Code: " + e.getErrorCode() + ")");
         } catch (IllegalStateException e) {
             System.out.println("  [ENFORCED] " + e.getMessage());
         }
 
+        System.out.println("Demonstrating Inter-Account Transfer ($200 from Checking to Credit Account):");
+        boolean transferOk = chk.transferTo(crd, new BigDecimal("200.00"), "Pay Off Credit Balance");
+        System.out.printf("  Transfer Success: %b | Checking: $%.2f | Credit Balance: $%.2f%n",
+                transferOk, chk.getBalance(), crd.getBalance());
+
         BigDecimal spentS1 = analyzer.calculateSpending(nov2026, Category.FOOD, txList);
-        System.out.printf("Food spending: $%.2f of $%.2f budget (%.1f%%) - Status: NORMAL%n",
-                spentS1, foodBudget.getLimit(), foodBudget.calculateUsagePercentage(spentS1));
+        System.out.printf("Food spending: $%.2f of $%.2f budget (%.1f%%) %s - Status: NORMAL%n",
+                spentS1, foodBudget.getLimit(), foodBudget.calculateUsagePercentage(spentS1),
+                renderProgressBar(spentS1, foodBudget.getLimit(), 10));
 
         // --- SCENARIO 2: BUDGET THRESHOLD EXCEEDED & ANOMALY ALERT ---
         System.out.println("\n>>> SCENARIO 2: Budget Exceeded Threshold & Anomaly Alerts <<<");
@@ -213,8 +252,13 @@ public class Main {
             System.out.println("  ALERT TRIGGERED: " + a);
         }
 
-        // --- SCENARIO 3: STRATEGY SWAPPING & AI SAVINGS ADVICE ---
-        System.out.println("\n>>> SCENARIO 3: Pluggable Strategy Swapping & AI Savings Advice <<<");
+        BigDecimal updatedFood = analyzer.calculateSpending(nov2026, Category.FOOD, txList);
+        System.out.printf("Updated Food Utilization: %s $%.2f / $%.2f (%.1f%%)%n",
+                renderProgressBar(updatedFood, foodBudget.getLimit(), 10),
+                updatedFood, foodBudget.getLimit(), foodBudget.calculateUsagePercentage(updatedFood));
+
+        // --- SCENARIO 3: STRATEGY SWAPPING, COMPARABLE SORTING & AI SAVINGS ADVICE ---
+        System.out.println("\n>>> SCENARIO 3: Pluggable Strategy Swapping, Sorting & AI Coaching <<<");
         System.out.printf("Active Strategy: %s -> Total Food Spent: $%.2f%n",
                 analyzer.getStrategy().getStrategyName(), analyzer.calculateSpending(nov2026, Category.FOOD, txList));
 
@@ -223,11 +267,23 @@ public class Main {
         System.out.printf("Swapped Strategy: %s -> Moving Baseline: $%.2f%n",
                 analyzer.getStrategy().getStrategyName(), analyzer.calculateSpending(nov2026, Category.FOOD, txList));
 
+        // Demonstrating Comparable & Comparator
+        System.out.println("\nDemonstrating Transaction Sorting (Comparable & Comparator):");
+        List<Transaction> sortedTxs = new ArrayList<>(txList);
+        Collections.sort(sortedTxs); // Comparable: newest first
+        System.out.println("  • Newest Transaction (via Comparable): " + sortedTxs.get(0).getDescription() + " (" + sortedTxs.get(0).getDate() + ")");
+        sortedTxs.sort(Transaction.BY_AMOUNT_DESC); // Comparator: largest amount
+        System.out.println("  • Largest Transaction (via Comparator): " + sortedTxs.get(0).getDescription() + " ($" + sortedTxs.get(0).getAmount() + ")");
+
         System.out.println("\nGenerating AI Savings Advice for Goal: " + laptopGoal.getName());
         List<String> advice = advisor.generateAdvice(laptopGoal, nov2026, txList);
         for (String tip : advice) {
             System.out.println("  " + tip);
         }
+
+        int healthScore = advisor.calculateFinancialHealthScore(budgets, txList, nov2026);
+        System.out.printf("%nOverall Financial Health Score: %d/100 [%s]%n",
+                healthScore, advisor.getHealthRating(healthScore));
 
         System.out.println("\n=============================================================");
         System.out.println("           ALL 3 DEFENSE SCENARIOS COMPLETED 100%");
