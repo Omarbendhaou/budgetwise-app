@@ -45,25 +45,15 @@ public class Main {
 
         List<Transaction> transactions = new ArrayList<>();
         try {
-            transactions = CsvStorage.loadTransactions(CSV_FILE);
-        } catch (Exception e) {
-            System.out.println("No existing CSV found, loading sample data.");
-        }
-
-        if (transactions.isEmpty()) {
-            transactions.add(new Transaction("TX-001", "CHK-101", LocalDate.of(2026, 11, 2), "Monthly Salary", new BigDecimal("3200.00"), Transaction.Type.INCOME, Category.OTHER));
-            transactions.add(new Transaction("TX-002", "CHK-101", LocalDate.of(2026, 11, 4), "Supermarket Groceries", new BigDecimal("145.50"), Transaction.Type.EXPENSE, Category.FOOD));
-            transactions.add(new Transaction("TX-003", "CRD-202", LocalDate.of(2026, 11, 8), "Fine Dining Dinner", new BigDecimal("185.00"), Transaction.Type.EXPENSE, Category.FOOD));
-            transactions.add(new Transaction("TX-004", "CHK-101", LocalDate.of(2026, 11, 10), "Concert Tickets", new BigDecimal("120.00"), Transaction.Type.EXPENSE, Category.ENTERTAINMENT));
-            try {
-                CsvStorage.saveTransactions(CSV_FILE, transactions);
-            } catch (Exception ignored) {}
-        }
+            if (CSV_FILE.exists()) {
+                transactions = CsvStorage.loadTransactions(CSV_FILE);
+            }
+        } catch (Exception ignored) {}
 
         SpendingAnalyzer analyzer = new SpendingAnalyzer(new MonthlyTotalStrategy());
         // Register Observer Pattern alert listener
         analyzer.addAlertListener(alert ->
-                System.out.println("  [REAL-TIME ALERT OBSERVER] " + alert.getSeverity() + ": " + alert.getMessage()));
+                System.out.println("  >>> [LIVE OBSERVER ALERT] " + alert.getSeverity() + ": " + alert.getMessage()));
 
         SavingsAdvisor advisor = new SavingsAdvisor();
         Scanner scanner = new Scanner(System.in);
@@ -72,19 +62,28 @@ public class Main {
         System.out.println("  BudgetWise — AI-Assisted Personal Finance & Budgeting");
         System.out.println("  UVT Object-Oriented Programming 2026 | Project 4");
         System.out.println("=============================================================");
+        if (transactions.isEmpty()) {
+            System.out.println("  [STATUS] Clean session started (0 transactions recorded).");
+            System.out.println("  Use Option 2 to insert transactions live and watch real-time updates!");
+        } else {
+            System.out.println("  [STATUS] Loaded " + transactions.size() + " transaction(s) from " + CSV_FILE.getPath());
+        }
 
         boolean running = true;
         while (running) {
             System.out.println("\n--- MAIN MENU ---");
             System.out.println("1. View Accounts & Transfer Funds");
-            System.out.println("2. View Transactions (Sort by Date / Amount)");
-            System.out.println("3. View Category Budgets (With Progress Bars & Health Score)");
-            System.out.println("4. Run Spending Anomaly & Alert Watchdog (Observer Pattern)");
-            System.out.println("5. View Official Monthly Statement & Stream Breakdown");
-            System.out.println("6. View Financial Goals & AI Savings Recommendations");
-            System.out.println("7. Run Automated 3-Scenario Defense Demo");
-            System.out.println("8. Exit Application");
-            System.out.print("Select an option (1-8): ");
+            System.out.println("2. Record New Transaction (Expense / Income) [Live Real-Time]");
+            System.out.println("3. View Transactions (Sort by Date / Amount)");
+            System.out.println("4. View Category Budgets (With Progress Bars & Health Score)");
+            System.out.println("5. Run Spending Anomaly & Alert Watchdog (Observer Pattern)");
+            System.out.println("6. View Official Monthly Statement & Stream Breakdown");
+            System.out.println("7. View Financial Goals & AI Savings Recommendations");
+            System.out.println("8. Clear All Transactions (Start Fresh Clean Slate)");
+            System.out.println("9. Load Sample Starter Transactions (Optional)");
+            System.out.println("10. Run Automated 3-Scenario Defense Demo (Backup)");
+            System.out.println("11. Exit Application");
+            System.out.print("Select an option (1-11): ");
 
             String choice = scanner.nextLine().trim();
             switch (choice) {
@@ -115,7 +114,106 @@ public class Main {
                     break;
 
                 case "2":
+                    System.out.println("\n[RECORD NEW TRANSACTION]");
+                    System.out.println("Select Account:");
+                    for (int i = 0; i < accounts.size(); i++) {
+                        System.out.printf("  [%d] %s%n", (i + 1), accounts.get(i));
+                    }
+                    System.out.print("Choose account (1-" + accounts.size() + "): ");
+                    int accIdx;
+                    try {
+                        accIdx = Integer.parseInt(scanner.nextLine().trim()) - 1;
+                        if (accIdx < 0 || accIdx >= accounts.size()) {
+                            System.out.println("Invalid account choice.");
+                            break;
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Invalid number.");
+                        break;
+                    }
+                    Account chosenAccount = accounts.get(accIdx);
+
+                    System.out.println("Transaction Type: (1) Expense  (2) Income");
+                    System.out.print("Choose type (1-2): ");
+                    String typeChoice = scanner.nextLine().trim();
+                    Transaction.Type txType = "2".equals(typeChoice) ? Transaction.Type.INCOME : Transaction.Type.EXPENSE;
+
+                    Category chosenCategory = Category.OTHER;
+                    if (txType == Transaction.Type.EXPENSE) {
+                        System.out.println("Select Category:");
+                        Category[] cats = Category.values();
+                        for (int i = 0; i < cats.length; i++) {
+                            System.out.printf("  [%d] %s%n", (i + 1), cats[i]);
+                        }
+                        System.out.print("Choose category (1-" + cats.length + "): ");
+                        try {
+                            int catIdx = Integer.parseInt(scanner.nextLine().trim()) - 1;
+                            if (catIdx >= 0 && catIdx < cats.length) {
+                                chosenCategory = cats[catIdx];
+                            }
+                        } catch (Exception ignored) {}
+                    }
+
+                    System.out.print("Description: ");
+                    String desc = scanner.nextLine().trim();
+                    if (desc.isEmpty()) desc = (txType == Transaction.Type.INCOME ? "Income" : "Expense");
+
+                    System.out.print("Amount ($): ");
+                    BigDecimal amt;
+                    try {
+                        amt = new BigDecimal(scanner.nextLine().trim());
+                        if (amt.compareTo(BigDecimal.ZERO) <= 0) {
+                            System.out.println("Amount must be greater than zero.");
+                            break;
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Invalid amount format.");
+                        break;
+                    }
+
+                    // Enforce domain account invariants
+                    try {
+                        if (txType == Transaction.Type.EXPENSE) {
+                            chosenAccount.withdraw(amt);
+                        } else {
+                            chosenAccount.deposit(amt);
+                        }
+                    } catch (BudgetWiseException e) {
+                        System.out.println("\n[TRANSACTION REJECTED] " + e.getMessage() + " (Error Code: " + e.getErrorCode() + ")");
+                        break;
+                    } catch (Exception e) {
+                        System.out.println("\n[TRANSACTION REJECTED] " + e.getMessage());
+                        break;
+                    }
+
+                    String txId = "TX-" + String.format("%03d", transactions.size() + 1);
+                    Transaction newTx = new Transaction(txId, chosenAccount.getId(), LocalDate.now(), desc, amt, txType, chosenCategory);
+                    transactions.add(newTx);
+
+                    try {
+                        CsvStorage.saveTransactions(CSV_FILE, transactions);
+                    } catch (Exception e) {
+                        System.out.println("Warning: could not persist to CSV: " + e.getMessage());
+                    }
+
+                    System.out.printf("%n  ✓ Success! %s recorded: %s ($%.2f)%n", txType, desc, amt);
+                    System.out.printf("  ✓ Updated balance for %s: $%.2f%n", chosenAccount.getName(), chosenAccount.getBalance());
+
+                    // Live Observer pattern evaluation!
+                    if (txType == Transaction.Type.EXPENSE) {
+                        List<Alert> liveAlerts = analyzer.evaluateTransaction(newTx, transactions, budgets);
+                        if (liveAlerts.isEmpty()) {
+                            System.out.println("  ✓ Spending within safe budget limits (no alerts triggered).");
+                        }
+                    }
+                    break;
+
+                case "3":
                     System.out.println("\n[TRANSACTIONS]");
+                    if (transactions.isEmpty()) {
+                        System.out.println("  No transactions recorded yet. Use Option 2 to record a transaction!");
+                        break;
+                    }
                     System.out.println("Sort option: 1 = Date Newest (Comparable), 2 = Highest Amount (Comparator): ");
                     String sortOpt = scanner.nextLine().trim();
                     List<Transaction> displayList = new ArrayList<>(transactions);
@@ -131,7 +229,7 @@ public class Main {
                     }
                     break;
 
-                case "3":
+                case "4":
                     System.out.println("\n[MONTHLY BUDGET STATUS: " + currentMonth + "]");
                     for (Budget b : budgets) {
                         BigDecimal spent = analyzer.calculateSpending(currentMonth, b.getCategory(), transactions);
@@ -148,7 +246,7 @@ public class Main {
                             healthScore, advisor.getHealthRating(healthScore));
                     break;
 
-                case "4":
+                case "5":
                     System.out.println("\n[SPENDING ANOMALY & ALERT WATCHDOG]");
                     List<Alert> alerts = analyzer.runAnalysis(currentMonth, transactions, budgets);
                     if (alerts.isEmpty()) {
@@ -161,7 +259,7 @@ public class Main {
                     }
                     break;
 
-                case "5":
+                case "6":
                     System.out.println();
                     Account primaryAcc = accounts.isEmpty() ? null : accounts.get(0);
                     System.out.print(analyzer.generateMonthlyStatement(currentMonth, primaryAcc, transactions, budgets));
@@ -170,7 +268,7 @@ public class Main {
                             System.out.printf("  • %-16s: $%.2f%n", cat, amt));
                     break;
 
-                case "6":
+                case "7":
                     System.out.println("\n[AI SAVINGS ADVISOR]");
                     List<String> advice = advisor.generateAdvice(goal, currentMonth, transactions);
                     for (String tip : advice) {
@@ -178,17 +276,40 @@ public class Main {
                     }
                     break;
 
-                case "7":
+                case "8":
+                    System.out.print("Clear all transactions and start fresh? (y/n): ");
+                    if ("y".equalsIgnoreCase(scanner.nextLine().trim())) {
+                        transactions.clear();
+                        try {
+                            CsvStorage.saveTransactions(CSV_FILE, transactions);
+                        } catch (Exception ignored) {}
+                        System.out.println("All transactions cleared. Fresh clean slate ready!");
+                    }
+                    break;
+
+                case "9":
+                    transactions.clear();
+                    transactions.add(new Transaction("TX-001", "CHK-101", LocalDate.of(2026, 11, 2), "Monthly Salary", new BigDecimal("3200.00"), Transaction.Type.INCOME, Category.OTHER));
+                    transactions.add(new Transaction("TX-002", "CHK-101", LocalDate.of(2026, 11, 4), "Supermarket Groceries", new BigDecimal("145.50"), Transaction.Type.EXPENSE, Category.FOOD));
+                    transactions.add(new Transaction("TX-003", "CRD-202", LocalDate.of(2026, 11, 8), "Fine Dining Dinner", new BigDecimal("185.00"), Transaction.Type.EXPENSE, Category.FOOD));
+                    transactions.add(new Transaction("TX-004", "CHK-101", LocalDate.of(2026, 11, 10), "Concert Tickets", new BigDecimal("120.00"), Transaction.Type.EXPENSE, Category.ENTERTAINMENT));
+                    try {
+                        CsvStorage.saveTransactions(CSV_FILE, transactions);
+                    } catch (Exception ignored) {}
+                    System.out.println("Sample starter transactions loaded and saved to CSV.");
+                    break;
+
+                case "10":
                     runAutomatedDemonstrations();
                     break;
 
-                case "8":
+                case "11":
                     running = false;
                     System.out.println("\nExiting BudgetWise. Goodbye!");
                     break;
 
                 default:
-                    System.out.println("Invalid selection. Please choose 1-8.");
+                    System.out.println("Invalid selection. Please choose 1-11.");
             }
         }
     }

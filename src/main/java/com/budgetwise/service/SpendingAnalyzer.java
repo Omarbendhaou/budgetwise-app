@@ -129,6 +129,35 @@ public class SpendingAnalyzer {
         return alerts;
     }
 
+    /**
+     * Evaluates a newly added transaction in real time against active rules,
+     * immediately notifying all registered AlertListener observers (Observer Pattern).
+     */
+    public List<Alert> evaluateTransaction(Transaction tx, List<Transaction> allTransactions, List<Budget> budgets) {
+        List<Alert> triggered = new ArrayList<>();
+        if (tx == null || tx.getType() != Transaction.Type.EXPENSE) {
+            return triggered;
+        }
+        YearMonth month = YearMonth.from(tx.getDate());
+        Budget matchingBudget = null;
+        if (budgets != null) {
+            for (Budget b : budgets) {
+                if (b.getCategory() == tx.getCategory() && b.getMonth().equals(month)) {
+                    matchingBudget = b;
+                    break;
+                }
+            }
+        }
+        for (SpendingRule rule : rules) {
+            Alert alert = rule.evaluate(tx, allTransactions, matchingBudget);
+            if (alert != null && !triggered.contains(alert)) {
+                triggered.add(alert);
+                notifyListeners(alert);
+            }
+        }
+        return triggered;
+    }
+
     private void notifyListeners(Alert alert) {
         for (AlertListener listener : alertListeners) {
             listener.onAlertTriggered(alert);
