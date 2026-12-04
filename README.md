@@ -58,7 +58,7 @@ OOP project/
 | Member | Assigned Package / Role | Classes Owned | Key OOP Concepts to Defend |
 |:---|:---|:---|:---|
 | **Member 1 (Ahmed)** | **Core Financial Domain** | `Account`, `CheckingAccount`, `CreditAccount`, `Transaction`, `Category` | Abstraction, Inheritance, Polymorphic withdrawals, Inter-account transfers (`transferTo`), Immutability, `Comparable<Transaction>` and `Comparator` sorting. |
-| **Member 2** | **Spending Analytics & Strategy** | `SpendingStrategy`, `MonthlyTotalStrategy`, `RollingAverageStrategy`, `SpendingAnalyzer` | GoF Strategy Pattern, Open/Closed Principle, Runtime strategy swapping, Rolling averages. |
+| **Member 2 (Rym)** | **Spending Analytics & Strategy** | `SpendingStrategy`, `MonthlyTotalStrategy`, `RollingAverageStrategy`, `SpendingAnalyzer` | GoF Strategy Pattern, Open/Closed Principle, Runtime strategy swapping, Rolling averages. |
 | **Member 3** | **Budgeting & Rule Watchdog** | `Budget`, `SpendingRule`, `BudgetThresholdRule`, `LargePurchaseRule`, `Alert`, `SavingsAdvisor` | Decoupled Rule Engine, Anomaly detection, Utilization thresholds (80% & 100%), Financial Health Score (0-100). |
 | **Member 4 (Omar)** | **Architecture, Exceptions & UI** | `BudgetWiseException`, `CsvStorage`, `Main`, `pom.xml` | Domain exception hierarchy (`ErrorCode` enums), UI separation of concerns, ASCII progress bars, CSV persistence, 3-scenario demo. |
 
