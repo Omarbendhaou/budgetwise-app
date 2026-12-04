@@ -1,0 +1,16 @@
+==================================================================
+             BUDGETWISE OFFICIAL MONTHLY STATEMENT (2026-11)
+==================================================================
+Account: Primary Checking | ID: CHK-101 | Current Balance: $1380.00
+Total Monthly Income:   +$0.00
+Total Monthly Expenses: -$0.00
+Net Savings Flow:       +$0.00
+------------------------------------------------------------------
+CATEGORY BUDGET BREAKDOWN:
+  • FOOD           : Spent $   0.00 / $ 400.00 (  0.0%) [NORMAL]
+  • ENTERTAINMENT  : Spent $   0.00 / $ 150.00 (  0.0%) [NORMAL]
+  • TRANSPORTATION : Spent $   0.00 / $ 200.00 (  0.0%) [NORMAL]
+==================================================================
+
+Category Spending Breakdown (Java 21 Streams):
+

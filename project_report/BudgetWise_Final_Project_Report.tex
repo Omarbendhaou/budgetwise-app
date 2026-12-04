@@ -1,0 +1,501 @@
+\documentclass[11pt,a4paper,oneside]{report}
+\pdfimageresolution=300
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.0cm, top=2.1cm, bottom=2.1cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.multipart, arrows.meta, calc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Clean spacing: readable, compact, zero awkward stretching
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.12}
+\tolerance=1000
+\emergencystretch=3em
+
+% Colors matching reference report
+\definecolor{NavyDark}{HTML}{061021}
+\definecolor{NavyMid}{HTML}{0F2D5C}
+\definecolor{BlueGlow}{HTML}{1D4ED8}
+\definecolor{CyanAccent}{HTML}{38BDF8}
+\definecolor{BlueKicker}{HTML}{60A5FA}
+\definecolor{SlateLight}{HTML}{CBD5E1}
+\definecolor{SlateMuted}{HTML}{94A3B8}
+\definecolor{CodeBg}{HTML}{F8FAFC}
+\definecolor{CodeBorder}{HTML}{CBD5E1}
+\definecolor{TableRowAlt}{HTML}{F4F7FB}
+\definecolor{TableHeaderBg}{HTML}{0F2D5C}
+
+% Beautiful booktabs + colored header tables
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\setlength{\extrarowheight}{2.5pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\thcell}[1]{\textcolor{white}{\textbf{#1}}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=NavyMid,
+    citecolor=black,
+    pdftitle={BudgetWise - Final Project Technical Report},
+    pdfauthor={UVT OOP 2026 Team}
+}
+
+% Compact chapter & section titles matching reference report style
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries}
+  {\chaptertitlename\ \thechapter}{6pt}{\huge}
+\titlespacing*{\chapter}{0pt}{-16pt}{10pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries}
+  {\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+
+% Java code listing style
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{CodeBg},
+    frame=single,
+    rulecolor=\color{CodeBorder},
+    keywordstyle=\color{NavyMid}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{teal},
+    breaklines=true,
+    columns=flexible,
+    keepspaces=true,
+    aboveskip=6pt,
+    belowskip=4pt
+}
+
+\setlist[itemize]{leftmargin=1.4em, itemsep=2.5pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=1.4em, itemsep=2.5pt, topsep=2pt}
+
+\begin{document}
+
+% ==============================================================================
+% COVER PAGE (Full-bleed dark navy gradient matching reference PDF)
+% ==============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+    \shade[top color=NavyDark, bottom color=NavyMid]
+        (current page.south west) rectangle (current page.north east);
+    \fill[BlueGlow, opacity=0.22]
+        ($(current page.east)+(-4.5cm, 1.5cm)$) circle (7.8cm);
+    \fill[CyanAccent, opacity=0.09]
+        ($(current page.east)+(-5.0cm, 1.2cm)$) circle (4.8cm);
+\end{tikzpicture}
+
+\sffamily
+\vspace*{1.2cm}
+{\fontsize{9.5}{12}\selectfont\bfseries\color{BlueKicker}
+VIRTUAL UNIVERSITY OF TUNIS (UVT) \ |\ \ OBJECT-ORIENTED PROGRAMMING\\[4pt]
+2026 FINAL PROJECT TECHNICAL REPORT}
+
+\vspace{4.2cm}
+{\fontsize{24}{29}\selectfont\bfseries\color{white}
+BUDGETWISE:\\[2pt]
+AI-ASSISTED PERSONAL FINANCE}
+
+\vspace{0.45cm}
+{\fontsize{11}{14}\selectfont\bfseries\color{CyanAccent}
+Java 21 LTS $\cdot$ 21-Class Modular Architecture $\cdot$ Strategy, Observer \& Swing GUI}
+
+\vspace{0.3cm}
+{\fontsize{10.5}{14}\selectfont\color{SlateLight}
+Object-Oriented Design, Rule-Based Anomaly Detection, and Predictive AI Decision Support}
+
+\vspace{0.15cm}
+{\fontsize{9.5}{13}\selectfont\itshape\color{SlateMuted}
+Project 4: Financial Technology (FinTech) \& Intelligent Decision Support}
+
+\vfill
+
+{\fontsize{8.5}{12}\selectfont\color{SlateLight}
+\textbf{\color{SlateMuted}PROJECT TEAM \& MODULE RESPONSIBILITIES:}\\[4pt]
+$\bullet$ \textbf{Member 1 --- Ahmed Rejeb:} Domain Entities, Financial Invariants \& Dual Sorting (\texttt{com.budgetwise.model})\\[2pt]
+$\bullet$ \textbf{Member 2 --- Rym Hizem:} Anomaly Detection Rules, Alert Severity \& Observer Pattern (\texttt{com.budgetwise.rule})\\[2pt]
+$\bullet$ \textbf{Member 3 --- Lina Mahouachi:} Pluggable Analysis Strategies \& Java 21 Streams (\texttt{strategy} \& \texttt{service})\\[2pt]
+$\bullet$ \textbf{Member 4 --- Mohamed Omar Ben Dhaou:} Architecture, CSV Storage, Exceptions, CLI \& Swing GUI (\texttt{storage}, \texttt{exception}, \texttt{ui})\\[8pt]
+\textbf{Technology Stack:} Java 21 LTS \ |\ \ Apache NetBeans IDE \ |\ \ Maven \& JUnit 5 (20 Automated Test Runs)\\[2pt]
+\textbf{Course:} Object-Oriented Programming (2026) \ |\ \ \textbf{Submission Date:} December 2026}
+\vspace*{0.6cm}
+\end{titlepage}
+
+% ==============================================================================
+% FRONT MATTER (Roman numerals: Table of Contents, List of Tables, Abbreviations)
+% ==============================================================================
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+
+% Merge List of Tables, List of Figures, and List of Abbreviations on a single page (ii)
+{
+\let\clearpage\relax
+\let\cleardoublepage\relax
+\small
+\renewcommand{\contentsname}{}
+\titleformat{\chapter}[hang]{\normalfont\large\bfseries}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{4pt}{4pt}
+\listoftables
+\vspace{0.35cm}
+\listoffigures
+}
+\vspace{0.35cm}
+{\normalfont\large\bfseries List of Abbreviations}\par\vspace{3pt}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{table}[h!]
+\centering
+\footnotesize
+\rowcolors{2}{white}{TableRowAlt}
+\begin{tabularx}{\textwidth}{@{}l L@{}}
+\toprule
+\rowcolor{TableHeaderBg}
+\thcell{Abbreviation} & \thcell{Full Definition / Terminology in BudgetWise} \\
+\midrule
+\textbf{CLI / GUI} & Command-Line Interface (\texttt{Main.java}) / Graphical User Interface (\texttt{BudgetWiseGUI.java}) \\
+\textbf{CSV} & Comma-Separated Values (local file persistence in \texttt{data/transactions.csv}) \\
+\textbf{GoF} & Gang of Four Design Patterns (Strategy Pattern and Observer Pattern) \\
+\textbf{OOP} & Object-Oriented Programming (Encapsulation, Inheritance, Polymorphism, Abstraction) \\
+\textbf{UML} & Unified Modeling Language (Class Diagram representation of system structure) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% MAIN BODY (Arabic numerals starting at 1)
+% ==============================================================================
+\clearpage
+\pagenumbering{arabic}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 1
+% ------------------------------------------------------------------------------
+\chapter{Executive Summary \& Project Architecture}
+\textbf{Scope:} Project 4 --- AI-Assisted Personal Finance \& Budgeting Application (Java 21 LTS)
+
+\section{Problem Statement \& Core Objectives}
+Managing personal finances requires clear visibility into account balances, daily expenses, and monthly spending limits. BudgetWise is a Java 21 application that helps users organize financial accounts, categorize income and expenses, define category budgets, detect unusual spending automatically, and receive practical saving recommendations. No external bank connection is needed; all data is stored locally in a clean CSV file (\texttt{data/transactions.csv}).
+
+All monetary values strictly use Java's \texttt{BigDecimal} instead of floating-point types (\texttt{double} or \texttt{float}). This eliminates binary rounding errors and guarantees exact cent-level accuracy across deposits, withdrawals, transfers, and budget percentages.
+
+\begin{table}[h!]
+\centering
+\caption{Approved Technical Parameters and Project Baseline}
+\small
+\rowcolors{2}{white}{TableRowAlt}
+\begin{tabularx}{\textwidth}{l l L}
+\toprule
+\rowcolor{TableHeaderBg}
+\thcell{Parameter} & \thcell{Value} & \thcell{Technical Rationale} \\
+\midrule
+Language \& Runtime & Java 21 LTS & Enables modern Streams, clean syntax, and long-term stability. \\
+Monetary Precision & \texttt{java.math.BigDecimal} & Prevents binary floating-point rounding errors in finance. \\
+Codebase Footprint & 21 Classes / 7 Packages & Clean separation of model, rules, strategy, storage, and UI. \\
+Automated Testing & 20 JUnit 5 Test Runs & Verifies totals, invariants, rules, storage, and AI simulation. \\
+User Interfaces & CLI + 1-Class Swing GUI & Supports terminal defense demos and modern desktop interaction. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Layered Package Architecture}
+BudgetWise separates responsibilities across seven focused packages. Domain classes never read files or print to the screen, storage classes only serialize CSV records, and UI classes only coordinate user interaction.
+
+\begin{table}[h!]
+\centering
+\caption{Package Structure and Class Responsibilities}
+\small
+\rowcolors{2}{white}{TableRowAlt}
+\begin{tabularx}{\textwidth}{P{4.4cm} P{5.0cm} L}
+\toprule
+\rowcolor{TableHeaderBg}
+\thcell{Package} & \thcell{Classes} & \thcell{Core Responsibility} \\
+\midrule
+\texttt{com.budgetwise.model} & \texttt{Account}, \texttt{CheckingAccount}, \texttt{CreditAccount}, \texttt{Transaction}, \texttt{Category}, \texttt{Budget}, \texttt{FinancialGoal}, \texttt{Alert} & Core financial entities, account invariants, and dual transaction sorting. \\
+\texttt{com.budgetwise.rule} & \texttt{SpendingRule}, \texttt{BudgetThresholdRule}, \texttt{LargePurchaseRule}, \texttt{AlertListener} & Configurable anomaly rules, severity levels, and Observer notifications. \\
+\texttt{com.budgetwise.strategy} & \texttt{SpendingStrategy}, \texttt{MonthlyTotalStrategy}, \texttt{RollingAverageStrategy} & Pluggable algorithms for computing category spending totals. \\
+\texttt{com.budgetwise.service} & \texttt{SpendingAnalyzer}, \texttt{SavingsAdvisor} & Rule execution, Java 21 Stream analytics, AI advice, and What-If simulator. \\
+\texttt{com.budgetwise.storage} & \texttt{CsvStorage} & UTF-8 CSV file persistence using \texttt{try-with-resources}. \\
+\texttt{com.budgetwise.exception} & \texttt{BudgetWiseException} & Custom domain exceptions with structured error codes. \\
+\texttt{com.budgetwise.ui} & \texttt{Main}, \texttt{BudgetWiseGUI} & Interactive 12-option CLI and single-class Java Swing desktop GUI. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{CSV Persistence \& Domain Exception Handling}
+Transaction history is stored locally in \texttt{data/transactions.csv} using \texttt{CsvStorage}. Both reading and writing use Java's \texttt{try-with-resources} with \texttt{StandardCharsets.UTF\_8} so file streams close automatically and data is flushed safely to disk. Descriptions are sanitized by replacing commas with spaces to prevent malformed CSV rows.
+
+\begin{lstlisting}[language=]
+id,accountId,date,description,amount,type,category
+TX-001,CHK-101,2026-11-02,Monthly Salary,3200.00,INCOME,OTHER
+TX-002,CHK-101,2026-11-04,Supermarket Groceries,145.50,EXPENSE,FOOD
+\end{lstlisting}
+
+Invalid financial operations throw \texttt{BudgetWiseException}, which attaches a structured error code so the CLI and GUI can display clear messages without crashing: \texttt{INSUFFICIENT\_FUNDS} (CheckingAccount overdraft blocked), \texttt{CREDIT\_LIMIT\_EXCEEDED} (CreditAccount limit reached), \texttt{INVALID\_AMOUNT} (non-positive deposit/withdrawal), and \texttt{IO\_ERROR} (file read/write failure).
+
+% ------------------------------------------------------------------------------
+% CHAPTER 2
+% ------------------------------------------------------------------------------
+\chapter{Object-Oriented Design \& UML Class Diagram}
+\textbf{Focus:} Inheritance, Polymorphism, Interfaces, and Domain Separation
+
+\section{UML Class Diagram}
+Figure 2.1 shows the full object-oriented architecture of BudgetWise, including inheritance (\texttt{CheckingAccount} and \texttt{CreditAccount} extending \texttt{Account}), interface realization (strategies, rules, and observers), and service coordination.
+
+\begin{figure}[h!]
+\centering
+\setlength{\fboxsep}{1pt}
+\fbox{\includegraphics[width=1.0\textwidth]{images/uml_diagram.png}}
+\caption{BudgetWise UML Class Diagram Showing Entities, Rules, Strategies, and Services}
+\end{figure}
+
+\section{Core Object-Oriented Design Principles}
+\begin{itemize}
+    \item \textbf{Encapsulation \& Invariants:} \texttt{CheckingAccount} enforces a strict zero-overdraft rule (balance cannot drop below \$0.00), while \texttt{CreditAccount} allows spending up to its credit limit.
+    \item \textbf{Polymorphism:} Both account subclasses override \texttt{withdraw()} with specialized rules, allowing \texttt{Main} and \texttt{BudgetWiseGUI} to operate on them uniformly as \texttt{Account} references.
+    \item \textbf{Dual Sorting Contracts:} \texttt{Transaction} implements \texttt{Comparable<Transaction>} for natural newest-first date order and exposes \texttt{Transaction.BY\_AMOUNT\_DESC} as a custom \texttt{Comparator}.
+    \item \textbf{Custom Domain Exceptions:} \texttt{BudgetWiseException} carries clear error codes (\texttt{INSUFFICIENT\_FUNDS}, \texttt{CREDIT\_LIMIT\_EXCEEDED}, \texttt{INVALID\_AMOUNT}) instead of generic runtime failures.
+    \item \textbf{CSV Persistence:} \texttt{CsvStorage} reads and writes transactions in UTF-8 using \texttt{try-with-resources} and sanitizes commas to prevent malformed CSV rows.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 3
+% ------------------------------------------------------------------------------
+\chapter{Spending Rules, Strategies \& Extensibility}
+\textbf{Focus:} Rule-Based Anomaly Detection, Observer Alerts, and Pluggable Strategies
+
+\section{Transparent Anomaly Detection Rules}
+Unusual spending is detected through the \texttt{SpendingRule} interface. Each rule inspects a transaction against the user's history and matching monthly budget, returning an \texttt{Alert} with a clear severity level (\texttt{INFO}, \texttt{WARNING}, or \texttt{CRITICAL}) when a threshold is crossed.
+
+\begin{table}[h!]
+\centering
+\caption{Transparent Spending Rules and Alert Thresholds}
+\small
+\rowcolors{2}{white}{TableRowAlt}
+\begin{tabularx}{\textwidth}{l L L}
+\toprule
+\rowcolor{TableHeaderBg}
+\thcell{Rule Class} & \thcell{Trigger Condition} & \thcell{Severity \& Message Output} \\
+\midrule
+\texttt{BudgetThresholdRule} & Monthly category spending reaches $\ge 80\%$ or $\ge 100\%$ of limit. & \texttt{WARNING} at 80\%--99\%; \texttt{CRITICAL} when budget is exceeded ($\ge 100\%$). \\
+\texttt{LargePurchaseRule} & Single expense exceeds the configured anomaly threshold (default \$200). & \texttt{WARNING} alert explaining the large spike and suggesting review. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Real-Time Observer Pattern (\texttt{AlertListener})}
+Instead of forcing the user to manually poll for alerts, \texttt{SpendingAnalyzer} implements the Observer Pattern. UI components register an \texttt{AlertListener}. The moment a new expense triggers a rule in \texttt{evaluateTransaction()}, \texttt{SpendingAnalyzer} pushes the \texttt{Alert} to all listeners immediately---printing a live banner in the CLI or displaying a popup dialog in the Swing GUI.
+
+\section{Pluggable Analysis Strategies \& Adding a New Strategy}
+Spending calculation is decoupled via the \texttt{SpendingStrategy} interface. The system provides \texttt{MonthlyTotalStrategy} (sums expenses in a given month) and \texttt{RollingAverageStrategy} (computes an $N$-month moving baseline). Because \texttt{SpendingAnalyzer} depends only on the interface (Open/Closed Principle), adding a new strategy requires \textbf{zero changes} to existing analyzer or UI code:
+\begin{enumerate}
+    \item Create a new class implementing \texttt{SpendingStrategy} (e.g., \texttt{WeeklyAverageStrategy}).
+    \item Implement \texttt{calculateSpending(YearMonth, Category, List<Transaction>)} and \texttt{getStrategyName()}.
+    \item Activate it at runtime with \texttt{analyzer.setStrategy(new WeeklyAverageStrategy())}.
+\end{enumerate}
+
+\begin{lstlisting}
+public class WeeklyAverageStrategy implements SpendingStrategy {
+    @Override
+    public BigDecimal calculateSpending(YearMonth m, Category c, List<Transaction> txs) {
+        BigDecimal total = new MonthlyTotalStrategy().calculateSpending(m, c, txs);
+        return total.divide(BigDecimal.valueOf(4), 2, RoundingMode.HALF_UP);
+    }
+    @Override
+    public String getStrategyName() { return "Weekly Average Strategy"; }
+}
+\end{lstlisting}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 4
+% ------------------------------------------------------------------------------
+\chapter{Additions Beyond Core Requirements}
+\textbf{Focus:} Value-Added Engineering Extensions Over the Baseline Syllabus
+
+\section{Core Requirements vs. Project Additions}
+While fulfilling all six core syllabus requirements cleanly inside a compact codebase, we added ten targeted engineering features that strengthen usability, architecture, and intelligent decision support without unnecessary complexity.
+
+\begin{table}[h!]
+\centering
+\caption{Mapping Core Syllabus Requirements to Project Additions}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\rowcolors{2}{white}{TableRowAlt}
+\begin{tabularx}{\textwidth}{P{3.3cm} P{2.8cm} L}
+\toprule
+\rowcolor{TableHeaderBg}
+\thcell{Addition} & \thcell{Core Requirement} & \thcell{What Was Added \& Why It Matters} \\
+\midrule
+1. ``What-If'' AI Simulator & Req 5: Savings tips & Non-destructive sandbox in \texttt{SavingsAdvisor.simulatePurchaseImpact()} predicting budget breach, score drop, and goal delay before spending. \\
+2. Financial Health Score & Req 3: Budget usage & Dynamic 0--100 score rating discipline (\texttt{EXCELLENT}, \texttt{GOOD}, \texttt{MODERATE}, \texttt{CRITICAL}) from budget breaches and warnings. \\
+3. Observer Pattern Alerts & Req 4: Detect anomalies & \texttt{AlertListener} pushes real-time notifications immediately when a transaction is recorded, decoupling rules from UI. \\
+4. Account Invariants & Req 1: Manage accounts & \texttt{CheckingAccount} enforces zero overdraft; \texttt{CreditAccount} enforces credit limits; atomic \texttt{transferTo()} prevents partial transfers. \\
+5. Multi-Tier Severity & Req 4: Simple rules & \texttt{INFO}, \texttt{WARNING} (80\%), and \texttt{CRITICAL} (100\%) tiers give early warnings before a budget is fully breached. \\
+6. Dual Sorting & OOP Collections & \texttt{Transaction} implements \texttt{Comparable} (newest date first) plus static \texttt{Comparator} \texttt{BY\_AMOUNT\_DESC} (largest amount first). \\
+7. Java 21 Streams & Req 3: Totals & Declarative \texttt{.filter()} and \texttt{Collectors.groupingBy()} pipelines summarize category spending cleanly in one pass. \\
+8. Statement Export & Deliverable: Demos & Generates formatted monthly statements and exports them to \texttt{data/statement\_YYYY-MM.txt} using UTF-8 \texttt{PrintWriter}. \\
+9. Domain Exceptions & Error handling & \texttt{BudgetWiseException} provides structured error codes (\texttt{INSUFFICIENT\_FUNDS}, \texttt{INVALID\_AMOUNT}) for clean recovery. \\
+10. 1-Class Swing GUI & Console application & \texttt{BudgetWiseGUI.java} adds a modern desktop dashboard with colored meters, health ring gauge, and table filtering. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Transparent AI \& Financial Health Scoring Rules}
+Rather than acting as a black box, \texttt{SavingsAdvisor} uses clear, deterministic rules that professors and users can verify directly:
+\begin{itemize}
+    \item \textbf{Financial Health Score (0--100):} Starts at \texttt{100} and deducts \texttt{25} points for each exceeded monthly budget ($\ge 100\%$) and \texttt{10} points for each budget in the warning zone ($80\%$--$99\%$), clamped to $[0, 100]$. Scores map to \texttt{EXCELLENT DISCIPLINE} ($\ge 90$), \texttt{GOOD} ($\ge 75$), \texttt{MODERATE} ($\ge 50$), and \texttt{CRITICAL} ($< 50$).
+    \item \textbf{Discretionary Cut Advice:} Any discretionary category (\texttt{FOOD}, \texttt{ENTERTAINMENT}, \texttt{OTHER}) representing $\ge 20\%$ of monthly expenses triggers a recommendation to trim spending by $25\%$, showing how much of the user's monthly \texttt{FinancialGoal} pace that saving covers.
+    \item \textbf{``What-If'' Simulation:} \texttt{simulatePurchaseImpact()} copies the transaction list into a temporary list, adds the proposed expense, and computes the projected budget usage, Health Score delta, and goal delay without modifying any real account balance.
+\end{itemize}
+
+\section{Single-Class Swing Graphical Interface (\texttt{BudgetWiseGUI})}
+To provide a modern desktop experience without adding extra packages or dependencies, \texttt{BudgetWiseGUI.java} (inside \texttt{com.budgetwise.ui}) wraps the existing backend services in four clean tabs:
+\begin{itemize}
+    \item \textbf{Overview \& Budgets:} Displays gradient account cards, a circular Financial Health Score ring gauge, colored budget progress meters (green/amber/red), and quick inter-account transfers.
+    \item \textbf{Transactions \& CSV:} Records new income/expenses directly to CSV, triggers live Observer popup alerts, and provides a filterable, sortable \texttt{JTable}.
+    \item \textbf{``What-If'' AI Simulator:} Lets users test a purchase amount and category in a non-destructive sandbox.
+    \item \textbf{Advice \& Statements:} Switches analysis strategies at runtime and exports \texttt{data/statement\_YYYY-MM.txt}.
+\end{itemize}
+
+\begin{figure}[h!]
+\centering
+\setlength{\fboxsep}{1pt}
+\fbox{\includegraphics[width=0.80\textwidth]{images/gui_overview.png}}
+\caption{BudgetWise Swing GUI: Overview \& Budgets Dashboard (Live Colored Progress Bars \& Health Score)}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\setlength{\fboxsep}{1pt}
+\fbox{\includegraphics[width=0.66\textwidth]{images/gui_transactions.png}}
+\caption{BudgetWise Swing GUI: Transactions \& CSV Ledger (5 Recorded Transactions, 2026-12)}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\setlength{\fboxsep}{1pt}
+\fbox{\includegraphics[width=0.66\textwidth]{images/gui_simulator.png}}
+\caption{BudgetWise Swing GUI: ``What-If'' AI Simulator Sandbox (Baseline 2026-11 Dataset)}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\setlength{\fboxsep}{1pt}
+\fbox{\includegraphics[width=0.66\textwidth]{images/gui_advice.png}}
+\caption{BudgetWise Swing GUI: AI Advice \& Monthly Statements (Baseline 2026-11 Dataset)}
+\end{figure}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 5
+% ------------------------------------------------------------------------------
+\chapter{Verification, Testing \& Live Scenarios}
+\textbf{Focus:} Automated JUnit 5 Verification and Mandatory Defense Scenarios
+
+\section{Automated JUnit 5 Test Suite (20 Passing Test Runs)}
+Every core requirement---totals, budget calculations, categorization, rules, storage, and strategies---is verified by automated JUnit 5 tests, including parameterized tests for deposit validation (20 total test executions across 5 test classes, 0 failures).
+
+\begin{table}[h!]
+\centering
+\caption{Automated JUnit 5 Test Suite Summary (20/20 Passing)}
+\small
+\rowcolors{2}{white}{TableRowAlt}
+\begin{tabularx}{\textwidth}{l c L}
+\toprule
+\rowcolor{TableHeaderBg}
+\thcell{Test Class} & \thcell{Runs} & \thcell{Verified Behaviors} \\
+\midrule
+\texttt{AccountTest} & 10 & Checking deposits/withdrawals, \texttt{@ParameterizedTest} deposits (4 values), zero-overdraft floor, credit limit, transfers, \texttt{Comparable}/\texttt{Comparator} sorting. \\
+\texttt{SpendingRuleTest} & 4 & 80\% \texttt{WARNING} \& 100\% \texttt{CRITICAL} budget alerts, large purchase spike detection, Observer \texttt{AlertListener} delivery, stream statement output. \\
+\texttt{SavingsAdvisorTest} & 3 & Goal pace advice generation, 0--100 Financial Health Score deductions, and ``What-If'' purchase impact simulation. \\
+\texttt{CsvStorageTest} & 1 & Physical disk write/read round-trip in CSV format and comma sanitization. \\
+\texttt{StrategyTest} & 2 & \texttt{MonthlyTotalStrategy} exact sums and \texttt{RollingAverageStrategy} multi-month moving average. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\setlength{\fboxsep}{1pt}
+\fbox{\includegraphics[width=0.78\textwidth]{images/junit_results.png}}
+\caption{NetBeans Maven Surefire Execution Showing All 20 JUnit 5 Test Runs Passing (0 Failures)}
+\end{figure}
+
+\section{Three Mandatory Defense Scenarios}
+Both the interactive CLI (Option 11) and the Swing GUI demonstrate the three required academic scenarios:
+\begin{itemize}
+    \item \textbf{Scenario 1 --- Safe Spending \& Account Invariants:} Deposits \$500, blocks an invalid \$2,000 overdraft on \texttt{CheckingAccount}, performs an atomic \$200 transfer to \texttt{CreditAccount}, and confirms \texttt{NORMAL} Food budget status.
+    \item \textbf{Scenario 2 --- Budget Threshold Exceeded \& Observer Alert:} Records a \$240 Luxury Seafood Restaurant expense. \texttt{SpendingAnalyzer} immediately notifies the registered \texttt{AlertListener} and updates Food utilization past 100\% \texttt{[EXCEEDED]}.
+    \item \textbf{Scenario 3 --- Strategy Swapping, Sorting \& AI Advice:} Swaps \texttt{MonthlyTotalStrategy} to \texttt{RollingAverageStrategy} at runtime, sorts transactions via \texttt{Comparable} and \texttt{Comparator}, generates AI goal advice, and exports the monthly statement.
+\end{itemize}
+
+\section{Sample Program Output (``What-If'' AI Simulator)}
+The snippet below matches the exact output in Figure 4.3 when testing a \$180.00 \texttt{ENTERTAINMENT} purchase against a \$150.00 monthly budget via \texttt{simulatePurchaseImpact()}:
+\begin{lstlisting}[language=]
+AI 'WHAT-IF' PURCHASE SIMULATION REPORT (ENTERTAINMENT)
+Proposed Purchase Amount  : $180.00
+Category                  : ENTERTAINMENT
+Current Budget Utilization: $0.00 / $150.00 (0.0%)
+Projected Utilization     : $180.00 / $150.00 (120.0%)
+  >>> [CRITICAL ALERT] This purchase will EXCEED your ENTERTAINMENT budget by $30.00!
+Financial Health Score    : 100/100 -> 100/100 (+0 pts) [EXCELLENT DISCIPLINE]
+Goal Impact ('Emergency Fund'): Would consume 0.5 month(s) worth of your $360.00/mo savings pace!
+\end{lstlisting}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 6
+% ------------------------------------------------------------------------------
+\chapter{Future Perspectives \& Conclusion}
+\textbf{Focus:} Technical Evolution Roadmap, Summary, and References
+
+\section{Future Perspectives}
+Because BudgetWise separates business logic from storage and presentation through clean interfaces, the application can evolve naturally in four high-impact directions:
+
+\begin{table}[h!]
+\centering
+\caption{BudgetWise Technical Evolution Roadmap}
+\small
+\rowcolors{2}{white}{TableRowAlt}
+\begin{tabularx}{\textwidth}{P{4.0cm} L L}
+\toprule
+\rowcolor{TableHeaderBg}
+\thcell{Future Enhancement} & \thcell{Architectural Integration Path} & \thcell{Expected User Benefit} \\
+\midrule
+1. Relational Database (SQLite / PostgreSQL) & Add a \texttt{DatabaseStorage} class alongside \texttt{CsvStorage} without changing models or services. & Supports multi-year transaction history, fast indexing, and multi-user profiles. \\
+2. Machine Learning Anomaly Strategy & Implement \texttt{SpendingStrategy} and \texttt{SpendingRule} using historical z-score or clustering models. & Automatically adapts anomaly thresholds to each user's personal habits. \\
+3. Multi-Currency \& FX Support & Attach a \texttt{Currency} enum and exchange-rate service to \texttt{Transaction} and \texttt{Account}. & Allows travelers and international students to track TND, EUR, and USD together. \\
+4. Web \& Mobile REST API & Wrap \texttt{SpendingAnalyzer} and \texttt{SavingsAdvisor} in Spring Boot REST endpoints. & Enables cloud sync and mobile access while reusing 100\% of core Java logic. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+BudgetWise delivers a complete, reliable, and extensible personal finance application in Java 21. By combining strict \texttt{BigDecimal} arithmetic, polymorphic account invariants, transparent spending rules, pluggable strategies, real-time Observer alerts, CSV persistence, and both CLI and Swing GUI interfaces, the system satisfies every project requirement cleanly. All 20 automated JUnit 5 test runs pass, confirming that the architecture is sound, readable, and ready for future expansion.
+
+\section*{Bibliography}
+\addcontentsline{toc}{section}{Bibliography}
+\small
+\begin{enumerate}[label={[\arabic*]}, itemsep=1.5pt, topsep=2pt]
+    \item Gamma, E., Helm, R., Johnson, R., \& Vlissides, J. \textit{Design Patterns: Elements of Reusable Object-Oriented Software}. Addison-Wesley, 1994.
+    \item Bloch, J. \textit{Effective Java} (3rd Edition). Addison-Wesley Professional, 2018.
+    \item Oracle Corporation. \textit{Java Platform, Standard Edition 21 API Specification (\texttt{java.math.BigDecimal}, \texttt{java.util.stream})}, 2023.
+    \item JUnit Team. \textit{JUnit 5 User Guide --- Writing Tests and Parameterized Tests}, Version 5.10.2, 2024.
+\end{enumerate}
+
+\end{document}
